@@ -5,7 +5,9 @@
 ### Reference-Based Two-Step Video Super-Resolution
 
 **Authors**<br>
-Xinyang Li, Zeran Xu, Bihan Li, Qiaonan Li, Qijun Gan, Chenwei Zhang, Meiguang Jin, Junfeng Ma
+[Xinyang Li](mailto:lyon.lxy@taobao.com), [Zeran Xu](mailto:xuzeran.xzr@taobao.com), Bihan Li, Qiaonan Li, Qijun Gan, Chenwei Zhang, [Meiguang Jin](mailto:meiguang.jmg@taobao.com), Junfeng Ma
+
+**Email** · [lyon.lxy@taobao.com](mailto:lyon.lxy@taobao.com) · [xuzeran.xzr@taobao.com](mailto:xuzeran.xzr@taobao.com) · [meiguang.jmg@taobao.com](mailto:meiguang.jmg@taobao.com)
 
 **2K in two steps.**
 
