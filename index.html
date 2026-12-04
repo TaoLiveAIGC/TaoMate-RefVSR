@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff7f1">
+  <meta name="description" content="TaoMate-RefVSR is built on H3-Ref2VA for reference-based video super-resolution to 2K in two steps. Watch the demos and compare the results with the input video.">
+  <title>TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution</title>
+  <meta property="og:title" content="TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution">
+  <meta property="og:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/teaser/teaser-research-desktop.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1490">
+  <meta property="og:image:alt" content="TaoMate-RefVSR accepts a video and optional reference images and generates 2K video in two steps. Matched frames show text repair and fine-detail recovery.">
+  <link rel="icon" href="./taomate.svg?v=poster-1">
+  <link rel="stylesheet" href="./style.css?v=poster-1">
+  <link rel="stylesheet" href="./teaser.css?v=ref2va-1">
+  <script defer src="./cases.js?v=packaging-1"></script>
+  <script defer src="./visibility.js?v=poster-1"></script>
+  <script defer src="./player.js?v=layout-1"></script>
+  <script defer src="./teaser.js?v=refvsr-1"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mastrow">
+    <a class="brand" href="#top" aria-label="TaoMate RefVSR"><img src="./taomate.svg?v=poster-1" width="31" height="31" alt="">TaoMate<span class="product-name">RefVSR</span></a>
+    <nav aria-label="Project navigation"><a href="#results-figure">Overview</a><a href="#collection">Demos</a><a href="#projects" class="projects-nav">TaoMate projects</a><a id="shortlistNav" href="#shortlist">Shortlist <span id="savedCount">0</span></a></nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero-shell" aria-labelledby="headline">
+    <div class="wrap hero-layout">
+      <div class="hero-copy">
+        <h1 id="headline">TaoMate<span>-RefVSR</span></h1>
+        <h2>2K in <em>two steps.</em></h2>
+        <p class="hero-description">Reference-Based Two-Step Video Super-Resolution</p>
+        <p class="hero-foundation">Built on <strong>H3-Ref2VA</strong> for two-step video super-resolution.</p>
+        <nav class="resource-links" aria-label="Research resources">
+          <a class="resource-link" href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR" target="_blank" rel="noopener">Code</a>
+          <button class="resource-link" type="button" disabled>arXiv <span>Coming soon</span></button>
+          <button class="resource-link" type="button" disabled>Weights <span>Coming soon</span></button>
+        </nav>
+      </div>
+      <div class="hero-art" aria-label="Featured video comparisons">
+        <figure class="hero-wipe hero-cerave" data-hero-case="cerave-lotion" aria-label="CeraVe 30 ml lotion bottle" hidden>
+          <div class="hero-screen screen">
+            <video class="hero-media" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+            <canvas class="hero-frame" aria-label="CeraVe 30 ml lotion bottle. Low-resolution input on the left and 2K on the right."></canvas>
+            <div class="divider"><span class="grip" aria-hidden="true">‹ ›</span></div>
+            <div class="split" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="CeraVe 30 ml lotion bottle. Drag to compare Input and 2K."></div>
+            <span class="image-label left">Input</span><span class="image-label right">2K</span>
+          </div>
+        </figure>
+        <figure class="hero-wipe hero-bosideng" data-hero-case="shoulder" aria-label="Bosideng sleeve patch close-up" hidden>
+          <div class="hero-screen screen">
+            <video class="hero-media" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+            <canvas class="hero-frame" aria-label="Bosideng sleeve patch close-up. Low-resolution input on the left and 2K on the right."></canvas>
+            <div class="divider"><span class="grip" aria-hidden="true">‹ ›</span></div>
+            <div class="split" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Bosideng sleeve patch close-up. Drag to compare Input and 2K."></div>
+            <span class="image-label left">Input</span><span class="image-label right">2K</span>
+          </div>
+        </figure>
+        <figure class="hero-wipe hero-brick" data-hero-case="brick-pattern-lr64" aria-label="Hollow brick" hidden>
+          <div class="hero-screen screen">
+            <video class="hero-media" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+            <canvas class="hero-frame" aria-label="Hollow brick. Low-resolution input on the left and 2K on the right."></canvas>
+            <div class="divider"><span class="grip" aria-hidden="true">‹ ›</span></div>
+            <div class="split" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Hollow brick. Drag to compare Input and 2K."></div>
+            <span class="image-label left">Input</span><span class="image-label right">2K</span>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section class="teaser-overview" aria-label="TaoMate-RefVSR at a glance">
+    <div class="wrap">
+      <figure class="project-figure" id="results-figure">
+        <a class="poster-cover" id="teaserOverview" href="./teaser/teaser-research-desktop.jpg?v=refvsr-1" aria-haspopup="dialog" aria-label="Enlarge the teaser figure">
+          <picture>
+            <source media="(max-width: 680px)" srcset="./teaser/teaser-research-mobile.jpg?v=refvsr-1" width="1080" height="1940">
+            <img src="./teaser/teaser-research-desktop.jpg?v=refvsr-1" width="2400" height="1490" fetchpriority="high" alt="Reference-guided 2K video super-resolution in two steps. Matched input and output frames show restored lettering on a Bosideng sleeve patch and fine surface details on bricks, with the corresponding reference images.">
+          </picture>
+          <span class="poster-open">Enlarge figure <span aria-hidden="true">↗</span></span>
+        </a>
+        <figcaption class="project-caption" id="teaserFigureCaption"><strong>Figure 1.</strong> Optional reference images guide two-step 2K restoration of lettering and fine details. The brick subtitles come from the source video.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="collection" id="collection" aria-labelledby="galleryHeading">
+    <div class="wrap">
+      <div class="gallery-heading"><h2 id="galleryHeading">Demos</h2><span id="caseCount"></span><button id="copyPicks" type="button" hidden>Copy shortlist</button></div>
+      <div class="gallery-tools" hidden><div class="filter" id="filters" aria-label="Gallery views"></div><div class="facets" hidden><label>Frame <select id="frameFilter"><option value="">All formats</option><option value="wide">Horizontal</option><option value="tall">Vertical</option></select></label><label hidden>Input <select id="sizeFilter"><option value="">All sizes</option><option value="480">480p</option><option value="768">768p</option></select></label></div></div>
+      <p id="visibilityStatus" role="status"></p>
+      <p id="emptyPicks" hidden>Save a film from the library to add it to your shortlist.</p><textarea id="manualPicks" aria-label="Selected films to copy" readonly hidden></textarea>
+      <div id="cards" class="cards"></div>
+    </div>
+  </section>
+</main>
+<template id="galleryPlayerTemplate">
+  <div class="viewer inline-player">
+    <div class="screen" data-control="screen">
+      <canvas data-control="frame" aria-label="Source and restored versions of the same frame"></canvas><video data-control="stream" playsinline muted preload="none" tabindex="-1" aria-hidden="true"></video>
+      <div data-control="divider" class="divider"><span class="grip" aria-hidden="true">‹ ›</span></div>
+      <div data-control="split" class="split" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Drag to compare the source and restoration"></div>
+      <div class="image-label left"><span data-control="inputLabel"></span></div><div class="image-label right"><span data-control="outputLabel"></span></div>
+      <span data-control="notice" class="notice" role="status" hidden></span>
+    </div>
+    <div class="transport">
+      <button data-control="play" type="button" class="icon" aria-label="Play"><span class="playglyph" aria-hidden="true"></span></button>
+      <input data-control="time" type="range" min="0" max="0" value="0" step="1" aria-label="Seek by frame"><output data-control="clock"></output>
+      <button class="icon stepper" data-control="prev" type="button" aria-label="Previous frame">‹</button><button class="icon stepper" data-control="next" type="button" aria-label="Next frame">›</button>
+      <button class="icon sound" data-control="sound" type="button" aria-label="Enable audio" aria-pressed="false" hidden>♪</button>
+      <button class="icon expand" data-control="expand" type="button" aria-label="Fullscreen">⛶</button>
+    </div>
+  </div>
+</template>
+<dialog id="teaserLightbox" aria-labelledby="teaserImageTitle">
+  <div class="lightbox-toolbar"><h2 id="teaserImageTitle"></h2>
+    <button type="button" id="teaserZoom" aria-pressed="false">Actual size</button>
+    <button type="button" id="teaserClose" autofocus>Close</button></div>
+  <div class="lightbox-scroll"><img id="teaserLargeImage" alt=""></div>
+</dialog>
+<footer id="projects"><div class="wrap footer-row"><div><strong>TaoMate-RefVSR</strong><p><span>Project by</span> · Xinyi</p></div><nav><a href="https://taoliveaigc.github.io/TaoMate/" target="_blank" rel="noopener">TaoMate</a><a href="https://taoliveaigc.github.io/TaoMate-FVSR/" target="_blank" rel="noopener">TaoMate-FVSR</a><a href="https://taoliveaigc.github.io/TaoMate-HD/" target="_blank" rel="noopener">TaoMate-HD</a></nav></div><div class="wrap"><p class="usage-notice">For academic research and demonstration purposes only. No commercial use. All brands and materials belong to their respective rights holders. If you believe any content infringes your rights, please contact us for removal.</p></div></footer>
+</body>
+</html>

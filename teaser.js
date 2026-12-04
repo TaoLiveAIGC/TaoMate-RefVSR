@@ -1,0 +1,56 @@
+'use strict';
+
+(() => {
+  const get = id => document.getElementById(id);
+  const lightbox = get('teaserLightbox');
+  const zoom = get('teaserZoom');
+  const large = get('teaserLargeImage');
+  const overview = get('teaserOverview');
+  const figure = overview.closest('.project-figure');
+  const cover = overview.querySelector('picture img');
+  const featuredCases = ['shoulder', 'brick-pattern-lr64'];
+  const figureTitle = 'TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution';
+
+  function viewOverview() {
+    if (figure.hidden || lightbox.open) return;
+    if (!cover.currentSrc) {
+      cover.addEventListener('load', viewOverview, {once: true});
+      return;
+    }
+    large.src = cover.currentSrc;
+    large.alt = cover.alt;
+    get('teaserImageTitle').textContent = figureTitle;
+    lightbox.classList.remove('actual-size');
+    zoom.setAttribute('aria-pressed', 'false');
+    lightbox.showModal();
+    lightbox.querySelector('.lightbox-scroll').scrollTo(0, 0);
+  }
+
+  function syncVisibility() {
+    const hidden = window.H3TeaserHidden;
+    if (!hidden) return;
+    figure.hidden = featuredCases.some(id => hidden.has(id));
+    if (figure.hidden && lightbox.open) lightbox.close();
+  }
+
+  overview.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    viewOverview();
+  });
+  zoom.addEventListener('click', () => {
+    zoom.setAttribute('aria-pressed', String(lightbox.classList.toggle('actual-size')));
+  });
+  get('teaserClose').addEventListener('click', () => lightbox.close());
+  lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
+  lightbox.addEventListener('close', () => {
+    if (location.hash === '#teaser') history.replaceState(null, '', location.pathname + location.search);
+  });
+  function openTeaserLink() {
+    if (location.hash === '#teaser') viewOverview();
+  }
+  window.addEventListener('hashchange', openTeaserLink);
+  window.addEventListener('h3visibilitychange', syncVisibility);
+  syncVisibility();
+  openTeaserLink();
+})();
