@@ -1,5 +1,8 @@
 # TaoMate-RefVSR — Project Page
 
+**Authors**<br>
+Xinyang Li, Zeran Xu, Bihan Li, Qiaonan Li, Qijun Gan, Chenwei Zhang, Meiguang Jin, Junfeng Ma
+
 This branch contains the static [project website](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
 - [Main repository](https://github.com/TaoLiveAIGC/TaoMate-RefVSR): inference code coming soon.
