@@ -8,7 +8,10 @@
 
 Built on H3-Ref2VA for reference-based video super-resolution.
 
-[Project Page & Demos](https://taoliveaigc.github.io/TaoMate-RefVSR/) · Code: Coming soon · arXiv: Coming soon · Weights: Coming soon
+[![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
+[![Code: Coming soon](https://img.shields.io/badge/Code-Coming%20soon-555555?logo=github&logoColor=white)](#inference-code)
+[![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
+[![Weights: Coming soon](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Coming%20soon-yellow)](#model-weights)
 
 [![TaoMate-RefVSR overview](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/teaser/teaser-research-desktop.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 
@@ -35,9 +38,9 @@ Visit the [interactive gallery](https://taoliveaigc.github.io/TaoMate-RefVSR/#co
 | Resource | Status |
 | --- | --- |
 | Interactive demos | [Available](https://taoliveaigc.github.io/TaoMate-RefVSR/) |
-| Inference code | Coming soon |
-| Paper / arXiv | Coming soon |
-| Model weights | Coming soon |
+| <a name="inference-code"></a>Inference code | Coming soon |
+| <a name="paper-arxiv"></a>Paper / arXiv | Coming soon |
+| <a name="model-weights"></a>Model weights | Coming soon |
 
 ## Related Projects
 
