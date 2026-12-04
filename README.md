@@ -4,6 +4,9 @@
 
 ### Reference-Based Two-Step Video Super-Resolution
 
+**Authors**<br>
+Xinyang Li, Zeran Xu, Bihan Li, Qiaonan Li, Qijun Gan, Chenwei Zhang, Meiguang Jin, Junfeng Ma
+
 **2K in two steps.**
 
 Built on H3-Ref2VA for reference-based video super-resolution.
