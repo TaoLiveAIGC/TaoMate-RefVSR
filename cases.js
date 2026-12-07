@@ -39,7 +39,7 @@ window.h3Showcase = {
     {
       "id": "shoulder",
       "title": "Bosideng · embossed sleeve patch",
-      "mediaKey": "shoulder-color-v31-v1",
+      "mediaKey": "shoulder-20261207-v2",
       "section": "lettering",
       "subject": "apparel",
       "group": "garment",
