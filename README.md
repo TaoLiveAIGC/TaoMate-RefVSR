@@ -14,9 +14,9 @@
 Built on H3-Ref2VA for reference-based video super-resolution.
 
 [![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
-[![Code: Coming soon](https://img.shields.io/badge/Code-Coming%20soon-555555?logo=github&logoColor=white)](#inference-code)
+[![Inference Code](https://img.shields.io/badge/Code-Inference-181717?logo=github&logoColor=white)](#inference)
 [![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
-[![Weights: Coming soon](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-Coming%20soon-yellow)](#model-weights)
+[![Model Weights](https://img.shields.io/badge/Weights-1550%20RAW-yellow)](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/tag/weights-1550-raw)
 
 [![TaoMate-RefVSR overview](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/teaser/teaser-research-desktop.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 
@@ -24,32 +24,117 @@ Built on H3-Ref2VA for reference-based video super-resolution.
 
 ## News
 
-- **December 4, 2026:** Updated the effect demos and released the [interactive project page](https://taoliveaigc.github.io/TaoMate-RefVSR/). Inference code is **Coming soon**.
+- **December 10, 2026:** Released full-clip inference code and the **1550 RAW adapter + paired latent upsampler**.
+- **December 4, 2026:** Updated the effect demos and released the [interactive project page](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
 ## Overview
 
-TaoMate-RefVSR uses optional reference images to guide two-step video super-resolution to 2K. Explore matched input/output comparisons covering text restoration, fine details, and long videos.
+TaoMate-RefVSR uses optional reference images to guide two-step video super-resolution to 2K. A learned latent upsampler restores the spatial resolution, followed by a RAW generator adapter on the H3-Ref2VA backbone.
+
+The public runner processes the **entire input clip in each denoising step**. It does not split generation into three-second windows, carry generated frames between windows, or truncate the input to a fixed duration. Native VAE alignment padding is removed from the final video. Longer clips require more GPU memory; there is no automatic windowed fallback.
 
 ## Demos
 
-Visit the [interactive gallery](https://taoliveaigc.github.io/TaoMate-RefVSR/#collection) to play videos and drag the comparison divider. Each case also links to its input and restored video.
+Visit the [interactive gallery](https://taoliveaigc.github.io/TaoMate-RefVSR/#collection) to play videos and drag the comparison divider. Each case also links to its input and restored video. The gallery includes experimental variants; it is not a byte-exact regression suite for this full-clip release.
 
-- **[`main`](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/main):** code repository landing page; inference code is coming soon.
+- **[`main`](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/main):** inference code and documentation.
 - **[`demo`](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/demo):** project website, images, and fonts, served by GitHub Pages.
 - **[Demo videos](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/tag/demo-2026-12-04):** original-quality MP4 files hosted in this repository's GitHub Releases.
 
-## Release Status
+## Installation
 
-| Resource | Status |
-| --- | --- |
-| Interactive demos | [Available](https://taoliveaigc.github.io/TaoMate-RefVSR/) |
-| <a name="inference-code"></a>Inference code | Coming soon |
-| <a name="paper-arxiv"></a>Paper / arXiv | Coming soon |
-| <a name="model-weights"></a>Model weights | Coming soon |
+Use Linux, Python 3.10+, NVIDIA GPUs, and a CUDA-enabled PyTorch installation. Install **FFmpeg and FFprobe** and make both available on `PATH`.
+
+```bash
+git clone https://github.com/TaoLiveAIGC/TaoMate-RefVSR.git
+cd TaoMate-RefVSR
+python -m venv .venv
+source .venv/bin/activate
+pip install -U pip
+pip install -e .
+```
+
+The default launch uses one node with **8 GPUs** (`--tp 4 --ulysses 2`). `--tp` controls tensor parallelism; `--ulysses` controls sequence parallelism. The required GPU count is their product. Memory usage depends on the complete clip's duration, resolution, and reference images.
+
+## Model Weights
+
+| Component | Download | Local location |
+| --- | --- | --- |
+| H3-Ref2VA backbone, text encoder, video/audio VAEs | [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) | `weights/MiniMax-H3/Ref2VA/` |
+| TaoMate-RefVSR 1550 RAW adapter, shard 1 | [Download](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/download/weights-1550-raw/adapter-00001-of-00002.safetensors) | `weights/TaoMate-RefVSR/adapter-00001-of-00002.safetensors` |
+| TaoMate-RefVSR 1550 RAW adapter, shard 2 | [Download](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/download/weights-1550-raw/adapter-00002-of-00002.safetensors) | `weights/TaoMate-RefVSR/adapter-00002-of-00002.safetensors` |
+| Paired latent upsampler | [Download](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/download/weights-1550-raw/upsampler.safetensors) | `weights/TaoMate-RefVSR/upsampler.safetensors` |
+| Release configuration | [config.json](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/download/weights-1550-raw/config.json) | `weights/TaoMate-RefVSR/config.json` |
+
+```bash
+# Obtain the base components directly from their original publisher.
+hf download MiniMaxAI/MiniMax-H3 \
+  --revision 12253298adb81e36757eabebb81d2ba1c0cc70cc \
+  --include 'Ref2VA/*' --local-dir weights/MiniMax-H3
+
+# Download our four files with GitHub CLI, or use the links above.
+gh release download weights-1550-raw \
+  --repo TaoLiveAIGC/TaoMate-RefVSR \
+  --pattern '*.safetensors' --pattern config.json \
+  --dir weights/TaoMate-RefVSR
+```
+
+The adapter and upsampler come from the same 1550 checkpoint and retain their original FP32 tensors. Both adapter shards are required; sharding only accommodates the hosting file-size limit. The generator uses **RAW, not EMA**, weights with LoRA rank/alpha 128. The base model is not bundled. No training code, optimizer state, or datasets are included.
+
+## Inference
+
+```bash
+python infer.py \
+  --input input.mp4 \
+  --output outputs/restored.mp4 \
+  --model-root weights/MiniMax-H3 \
+  --weights weights/TaoMate-RefVSR \
+  --prompt "Restore fine textures and clear details while preserving the subject and motion." \
+  --ref reference.png \
+  --scale 2
+```
+
+`--ref` is optional and repeatable. Supply references in the same order as the `<Picture 1>`, `<Picture 2>`, … references in your prompt. Use `--prompt-file prompt.txt` for a longer UTF-8 prompt. If a matching high-resolution opening frame is available, add `--hd-reference opening_frame.png`; it is a read-only prefix, not generated-frame feedback.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--scale` | `2` | Spatial scale: `2`, `3`, or `4` |
+| `--size` | Input size × scale | Optional final center-crop size, e.g. `1440x2560` |
+| `--steps` | `2` | Full-clip Euler steps; `1` is also supported |
+| `--sigma` | `0.5` | Initial noise strength |
+| `--seed` | `42` | Noise seed |
+| `--tp`, `--ulysses` | `4`, `2` | Single-node parallel topology |
+| `--work-dir` | System temporary directory | Location for decoded frames and intermediate media |
+
+The video is sampled at **24 fps** over its full duration. The final output retains that duration to the nearest 24-fps frame and preserves the source audio content (AAC re-encoded). Inputs without audio remain silent. Output paths must be new files.
+
+The input is edge-padded to the native spatial grid, encoded once, upsampled, denoised as one full sequence, decoded, and cropped back to the requested size. Codec spatial tiling and convolution tiling are memory optimizations; they do not create independently generated video windows.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+CPU tests check full-clip forward counts, reference/audio immutability, prefix time alignment, and media duration/padding. They do not measure restoration quality or replace a CUDA end-to-end run.
+
+End-to-end smoke tests passed on **8× RTX PRO 5000 72 GB** with the documented dependency versions: a 1-second clip without references and a 6-second clip with reference-image and HD-prefix conditioning, at 2× scale (256×256 output). The outputs retained 24/144 frames and audio, passed full decoding, and used exactly two full-clip forwards each. These are execution checks, not a 2K quality benchmark.
+
+## Paper / arXiv
+
+<a name="paper-arxiv"></a>Coming soon.
 
 ## Related Projects
 
 [TaoMate](https://github.com/TaoLiveAIGC/TaoMate) · [TaoMate-FVSR](https://github.com/TaoLiveAIGC/TaoMate-FVSR) · [TaoMate-HD](https://github.com/TaoLiveAIGC/TaoMate-HD)
+
+## Acknowledgements and License
+
+We thank [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) for the Ref2VA foundation and [LBH-123-AI](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler) for the latent-upscaler implementation.
+
+Original release code is provided under [Apache-2.0](LICENSE). The H3 model and model derivatives are subject to the [MiniMax H3 Community License](third_party/MiniMax-H3-Community-License.txt), including its territorial and use terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component-specific attribution.
+
+**MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.**
 
 ## Usage Notice
 

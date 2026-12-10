@@ -1,0 +1,11 @@
+# Third-party notices and model terms
+
+The Apache-2.0 license in the repository root applies to the original TaoMate-RefVSR release code. The component-specific terms below apply to the model, adapted code and native runtime.
+
+**MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.**
+
+The reference implementation reads the native `Ref2VA/` components from the [MiniMax H3 model repository](https://huggingface.co/MiniMaxAI/MiniMax-H3). Users obtain the base parameters and the published model-bundled video/audio VAE component code from that repository. The [MiniMax H3 Community License Agreement](third_party/MiniMax-H3-Community-License.txt) covers the upstream model and its model derivatives, including its territorial and use terms. Its [upstream copy](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) is available with the model.
+
+`digitalhuman_h3/` contains the inference subset of the TaoLive-AIGC Digitalhuman-H3 team runtime. It includes the packed Ref2VA transformer, Qwen3-VL feature encoder, model-parallel operations and VAE integration used by the SR runner. The original native implementation entered the Digitalhuman-H3 repository as “Initial clean Digitalhuman-H3 runtime”. This distribution retains each supplied SPDX notice. Source files marked `SPDX-License-Identifier: Apache-2.0` are accompanied by the [Apache License, Version 2.0](third_party/Apache-2.0.txt). The source repository does not declare a project-wide license for its unmarked team files. This notice does not assign them an additional third-party license. The December 2026 adaptation selects the BF16 super-resolution path, accepts Hugging Face snapshot links, and keeps both ordinary and balanced CPU full-video decoding. The runtime is included in the Python package.
+
+The 3D residual/temporal upsampling architecture in `h3vsr/upscaler.py` is adapted from [LBH-123-AI / ComfyUI Minimax H3 Latent Upscaler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler). Copyright (c) 2026 LBH-123-AI, [MIT License](third_party/latent-upscaler-MIT.txt). This project adds a spatial residual block, checkpoint-specific latent normalization, and temporal tiling for large 3D convolutions. The released inference bundles pair trained generator adapters and upsamplers from the same step.

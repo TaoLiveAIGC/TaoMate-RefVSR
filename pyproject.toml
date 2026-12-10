@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taomate-refvsr"
+authors = [{ name = "信熠" }]
+version = "0.1.0"
+description = "Reference-guided video super-resolution with MiniMax-H3"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.9,<3", "torchvision>=0.24,<1", "torchaudio>=2.9,<3",
+    "transformers==4.57.6", "diffusers==0.35.2", "huggingface-hub>=0.34,<1",
+    "safetensors>=0.4.5", "einops>=0.8", "numpy>=1.24,<3", "Pillow>=10", "av>=14", "PyYAML>=6",
+]
+
+[project.scripts]
+taomate-refvsr = "h3vsr.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["h3vsr*", "digitalhuman_h3*"]
+
+[tool.setuptools.data-files]
+"share/taomate-refvsr" = ["THIRD_PARTY_NOTICES.md", "NOTICE", "LICENSE"]
+"share/taomate-refvsr/third_party" = ["third_party/*.txt"]
