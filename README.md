@@ -31,6 +31,8 @@ Built on H3-Ref2VA for reference-based video super-resolution.
 
 TaoMate-RefVSR uses optional reference images to guide two-step video super-resolution to 2K. A learned latent upsampler restores the spatial resolution, followed by a RAW generator adapter on the H3-Ref2VA backbone.
 
+Our latent upsampler is based on **[LBH-123-AI's 3D latent upsampler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler)**, adapted for TaoMate-RefVSR and released with its paired generator adapter. See [third-party notices](THIRD_PARTY_NOTICES.md) for the architectural adaptations and MIT attribution.
+
 The public runner processes the **entire input clip in each denoising step**. It does not split generation into three-second windows, carry generated frames between windows, or truncate the input to a fixed duration. Native VAE alignment padding is removed from the final video. Longer clips require more GPU memory; there is no automatic windowed fallback.
 
 ## Demos
@@ -81,13 +83,15 @@ The adapter and upsampler come from the same 1550 checkpoint and retain their or
 
 ## Inference
 
+Prepare a detailed `prompt.txt` and a clear reference image using the [usage recommendations](#usage-recommendations) below.
+
 ```bash
 python infer.py \
   --input input.mp4 \
   --output outputs/restored.mp4 \
   --model-root weights/MiniMax-H3 \
   --weights weights/TaoMate-RefVSR \
-  --prompt "Restore fine textures and clear details while preserving the subject and motion." \
+  --prompt-file prompt.txt \
   --ref reference.png \
   --scale 2
 ```
@@ -107,6 +111,29 @@ python infer.py \
 The video is sampled at **24 fps** over its full duration. The final output retains that duration to the nearest 24-fps frame and preserves the source audio content (AAC re-encoded). Inputs without audio remain silent. Output paths must be new files.
 
 The input is edge-padded to the native spatial grid, encoded once, upsampled, denoised as one full sequence, decoded, and cropped back to the requested size. Codec spatial tiling and convolution tiling are memory optimizations; they do not create independently generated video windows.
+
+## Usage Recommendations
+
+For reference-guided restoration, we recommend **a detailed, content-specific prompt together with clear, high-quality reference images**.
+
+- **Describe the actual video content.** Include the subject, clothing or objects, material textures, scene, lighting, motion, and details you want to recover. Keep the description consistent with the input video and references.
+- **Choose clear, relevant references.** Use high-resolution images of the same person or object, with the relevant face, garment, or texture clearly visible. Avoid blurred, heavily compressed, or overexposed images.
+- **Explain each reference's role.** Mention `<Picture 1>`, `<Picture 2>`, and so on in the prompt, and pass `--ref` images in that same order. State which appearance or texture each image should guide.
+- **Use an HD opening frame only when it matches the video.** `--hd-reference` is for the corresponding high-resolution opening frame; use `--ref` for other appearance or detail references.
+
+Example `prompt.txt` for a portrait clip with one matching reference image—adapt the subject, clothing, scene, and motion to your own inputs:
+
+```text
+A person with short dark hair is speaking and gently turning their head,
+wearing a navy quilted jacket with a front zipper in a softly lit indoor scene.
+Use <Picture 1> as the appearance reference for the person's face and hair,
+and as the detail reference for the jacket's fabric, quilting, seams, and zipper.
+Restore fine hair strands, natural skin texture, fabric grain, stitching,
+and clean garment edges. Preserve the input video's facial expressions,
+lip movements, head motion, body pose, framing, and camera movement.
+Keep the original lighting, colors, and background consistent across frames.
+Produce natural, temporally consistent detail without exaggerated sharpening.
+```
 
 ## Tests
 
@@ -128,7 +155,7 @@ End-to-end smoke tests passed on **8× RTX PRO 5000 72 GB** with the documented 
 
 ## Acknowledgements and License
 
-We thank [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) for the Ref2VA foundation and [LBH-123-AI](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler) for the latent-upscaler implementation.
+We thank [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) for the Ref2VA foundation and [LBH-123-AI](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler) for the MIT-licensed 3D latent upsampler on which our upsampler is based.
 
 Original release code is provided under [Apache-2.0](LICENSE). The H3 model and model derivatives are subject to the [MiniMax H3 Community License](third_party/MiniMax-H3-Community-License.txt), including its territorial and use terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component-specific attribution.
 
