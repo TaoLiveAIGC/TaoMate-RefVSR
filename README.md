@@ -16,7 +16,7 @@ Built on H3-Ref2VA for reference-based video super-resolution.
 [![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 [![Inference Code](https://img.shields.io/badge/Code-Inference-181717?logo=github&logoColor=white)](#inference)
 [![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
-[![Model Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-1550%20RAW-yellow)](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR)
+[![Model Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Weights-yellow)](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR)
 
 [![TaoMate-RefVSR overview](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/teaser/teaser-research-desktop.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 
@@ -24,7 +24,7 @@ Built on H3-Ref2VA for reference-based video super-resolution.
 
 ## News
 
-- **December 10, 2026:** Released full-clip inference code and the **1550 RAW adapter + paired latent upsampler** on [Hugging Face](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR).
+- **December 10, 2026:** Released full-clip inference code and the **TaoMate-RefVSR adapter + paired latent upsampler** on [Hugging Face](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR).
 - **December 4, 2026:** Updated the effect demos and released the [interactive project page](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
 ## Overview
@@ -63,7 +63,7 @@ The default launch uses one node with **8 GPUs** (`--tp 4 --ulysses 2`). `--tp` 
 | Component | Download | Local location |
 | --- | --- | --- |
 | H3-Ref2VA backbone, text encoder, video/audio VAEs | [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) | `weights/MiniMax-H3/Ref2VA/` |
-| TaoMate-RefVSR 1550 RAW adapter | [Download](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/resolve/main/adapter.safetensors) | `weights/TaoMate-RefVSR/adapter.safetensors` |
+| TaoMate-RefVSR adapter | [Download](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/resolve/main/adapter.safetensors) | `weights/TaoMate-RefVSR/adapter.safetensors` |
 | Paired latent upsampler | [Download](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/resolve/main/upsampler.safetensors) | `weights/TaoMate-RefVSR/upsampler.safetensors` |
 | Release configuration | [config.json](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/resolve/main/config.json) | `weights/TaoMate-RefVSR/config.json` |
 
@@ -79,7 +79,7 @@ hf download TaoLiveAIGC/TaoMate-RefVSR \
   --local-dir weights/TaoMate-RefVSR
 ```
 
-The adapter and upsampler come from the same 1550 checkpoint and retain their original FP32 tensors. Hugging Face provides the adapter as one complete file. The generator uses **RAW, not EMA**, weights with LoRA rank/alpha 128. The base model is not bundled. No training code, optimizer state, or datasets are included.
+The adapter and upsampler are released as a matched pair and retain their original FP32 tensors. Hugging Face provides the adapter as one complete file. The generator uses **RAW, not EMA**, weights with LoRA rank/alpha 128. The base model is not bundled. No training code, optimizer state, or datasets are included.
 
 ## Inference
 
