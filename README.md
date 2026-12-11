@@ -83,6 +83,8 @@ The adapter and upsampler are released as a matched pair and retain their origin
 
 ## Inference
 
+**For better visual quality, we recommend upscaling to 2K.** Choose `--scale` based on the input resolution. For example, `--scale 2` takes a 1280 × 720 video to 2560 × 1440, or a 720 × 1280 portrait video to 1440 × 2560.
+
 Prepare a detailed `prompt.txt` and a clear reference image using the [usage recommendations](#usage-recommendations) below.
 
 ```bash
@@ -157,7 +159,7 @@ End-to-end smoke tests passed on **8× RTX PRO 5000 72 GB** with the documented 
 
 We thank [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) for the Ref2VA foundation and [LBH-123-AI](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler) for the MIT-licensed 3D latent upsampler on which our upsampler is based.
 
-Original release code is provided under [Apache-2.0](LICENSE). The H3 model and model derivatives are subject to the [MiniMax H3 Community License](third_party/MiniMax-H3-Community-License.txt), including its territorial and use terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for component-specific attribution.
+The H3 model and model derivatives are subject to the [MiniMax H3 Community License](third_party/MiniMax-H3-Community-License.txt), including its territorial and use terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for software licenses and attribution.
 
 **MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.**
 

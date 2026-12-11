@@ -22,5 +22,5 @@ taomate-refvsr = "h3vsr.cli:main"
 include = ["h3vsr*", "digitalhuman_h3*"]
 
 [tool.setuptools.data-files]
-"share/taomate-refvsr" = ["THIRD_PARTY_NOTICES.md", "NOTICE", "LICENSE"]
+"share/taomate-refvsr" = ["THIRD_PARTY_NOTICES.md", "NOTICE"]
 "share/taomate-refvsr/third_party" = ["third_party/*.txt"]

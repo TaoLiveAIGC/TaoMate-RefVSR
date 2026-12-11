@@ -1,6 +1,6 @@
 # Third-party notices and model terms
 
-The Apache-2.0 license in the repository root applies to the original TaoMate-RefVSR release code. The component-specific terms below apply to the model, adapted code and native runtime.
+The [Apache License, Version 2.0](third_party/Apache-2.0.txt) applies to the original TaoMate-RefVSR release code. The component-specific terms below apply to the model, adapted code and native runtime.
 
 **MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.**
 
