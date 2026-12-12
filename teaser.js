@@ -8,7 +8,7 @@
   const overview = get('teaserOverview');
   const figure = overview.closest('.project-figure');
   const cover = overview.querySelector('picture img');
-  const featuredCases = ['shoulder', 'brick-pattern-lr64'];
+  const featuredCases = ['terracotta-handwash', 'brick-pattern-lr64'];
   const figureTitle = 'TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution';
 
   function viewOverview() {

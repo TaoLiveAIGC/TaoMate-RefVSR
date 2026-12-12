@@ -37,24 +37,9 @@ window.h3Showcase = {
   },
   "cases": [
     {
-      "id": "shoulder",
-      "title": "Bosideng · embossed sleeve patch",
-      "mediaKey": "shoulder-20261207-v2",
-      "section": "lettering",
-      "subject": "apparel",
-      "group": "garment",
-      "batch50": false,
-      "inputSize": [
-        480,
-        854
-      ],
-      "frames": 145,
-      "posterFrame": 96
-    },
-    {
-      "id": "cerave-lotion",
-      "title": "CeraVe · 30 ml moisturising lotion",
-      "mediaKey": "cerave-lotion-color-v31-v1",
+      "id": "terracotta-handwash",
+      "title": "Terracotta hand-wash bottle",
+      "mediaKey": "terracotta-handwash-20261212-v1",
       "section": "lettering",
       "subject": "objects",
       "group": "product",
@@ -63,15 +48,16 @@ window.h3Showcase = {
         480,
         854
       ],
-      "frames": 361,
-      "posterFrame": 276,
-      "origin": "./teaser/cerave-ref-photo.jpg",
+      "frames": 288,
+      "posterFrame": 108,
+      "audio": true,
+      "origin": "./teaser/terracotta-handwash-ref.jpg",
       "originLabel": "Reference photo"
     },
     {
-      "id": "dominos-package",
-      "title": "Domino’s packaging",
-      "mediaKey": "dominos-package-color-v31-v1",
+      "id": "oat-crisp-bag",
+      "title": "Oat-crisp waxed-paper bag",
+      "mediaKey": "oat-crisp-bag-20261212-v1",
       "section": "lettering",
       "subject": "food",
       "group": "product",
@@ -80,26 +66,46 @@ window.h3Showcase = {
         480,
         854
       ],
-      "frames": 361,
-      "posterFrame": 276,
-      "origin": "./teaser/dominos-ref-photo.jpg",
+      "frames": 288,
+      "posterFrame": 108,
+      "audio": true,
+      "origin": "./teaser/oat-crisp-bag-ref.jpg",
       "originLabel": "Reference photo"
     },
     {
-      "id": "alcohol-pads",
-      "title": "Kewanhong alcohol pads",
-      "mediaKey": "alcohol-pads-color-v31-v1",
+      "id": "dry-sample-pouch",
+      "title": "Paper-laminate sample pouch",
+      "mediaKey": "dry-sample-pouch-20261212-v1",
       "section": "lettering",
       "subject": "objects",
       "group": "product",
       "batch50": false,
       "inputSize": [
-        480,
-        854
+        854,
+        480
       ],
-      "frames": 361,
-      "posterFrame": 206,
-      "origin": "./teaser/alcohol-pads-ref-photo.jpg",
+      "frames": 288,
+      "posterFrame": 96,
+      "audio": true,
+      "origin": "./teaser/dry-sample-pouch-ref.jpg",
+      "originLabel": "Reference photo"
+    },
+    {
+      "id": "steel-bench-gauge",
+      "title": "Brushed-steel calibration plaque",
+      "mediaKey": "steel-bench-gauge-20261212-v1",
+      "section": "lettering",
+      "subject": "objects",
+      "group": "product",
+      "batch50": false,
+      "inputSize": [
+        854,
+        480
+      ],
+      "frames": 288,
+      "posterFrame": 96,
+      "audio": true,
+      "origin": "./teaser/steel-bench-gauge-ref.jpg",
       "originLabel": "Reference photo"
     },
     {

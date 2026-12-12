@@ -48,7 +48,7 @@ body { color: var(--ink); background: var(--paper); }
 .hero-shell { position: relative; isolation: isolate; overflow: hidden; background: #fff6ed; }
 .hero-shell::before, .hero-shell::after { content: ""; pointer-events: none; position: absolute; inset: 0; z-index: -1; }
 .hero-shell::before {
-  background: url("./teaser/cerave-hero-backdrop.jpg") 80% 45% / cover no-repeat;
+  background: url("./teaser/terracotta-hero-backdrop.jpg") 80% 45% / cover no-repeat;
   filter: blur(8px) saturate(.67);
   transform: scale(1.035);
 }
@@ -56,7 +56,7 @@ body { color: var(--ink); background: var(--paper); }
   background: linear-gradient(90deg,#fffdfafc 0%,#fffaf2ef 35%,#fff6e4a8 68%,#fff1d982 100%),
               linear-gradient(0deg,#fff8eddf 0%,#fff5e733 36%,#ffedd966 100%);
 }
-body:has([data-hero-case="cerave-lotion"][hidden]) .hero-shell::before { display: none; background-image: none; }
+body:has([data-hero-case="terracotta-handwash"][hidden]) .hero-shell::before { display: none; background-image: none; }
 .hero-layout {
   display: grid;
   grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr);
@@ -125,12 +125,12 @@ a.resource-link:focus-visible { outline: 3px solid #bb460d; outline-offset: 3px;
   box-shadow: 0 12px 29px #50341936;
   pointer-events: none;
 }
-.hero-wipe.hero-bosideng { z-index: 3; left: 1%; bottom: 5%; width: 32%; --card-angle: -3deg; }
+.hero-wipe.hero-oatcrisp { z-index: 3; left: 1%; bottom: 5%; width: 32%; --card-angle: -3deg; }
 .hero-wipe.hero-brick { z-index: 2; right: 21%; bottom: 0; width: 56%; --card-angle: 3deg; }
-.hero-wipe.hero-cerave { z-index: 3; right: 2%; top: 3%; width: 31%; --card-angle: -2deg; }
+.hero-wipe.hero-terracotta { z-index: 3; right: 2%; top: 3%; width: 31%; --card-angle: -2deg; }
 .hero-wipe:focus-within, .hero-wipe:active { z-index: 4; }
 .hero-wipe .hero-screen { margin: 0; aspect-ratio: 16/9; border-radius: inherit; }
-:is(.hero-bosideng,.hero-cerave) .hero-screen { aspect-ratio: 9/16; }
+:is(.hero-oatcrisp,.hero-terracotta) .hero-screen { aspect-ratio: 9/16; }
 .hero-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .hero-media { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .hero-screen .grip { width: clamp(25px,2.1vw,32px); height: clamp(25px,2.1vw,32px); font-size: 15px; }
@@ -139,7 +139,7 @@ a.resource-link:focus-visible { outline: 3px solid #bb460d; outline-offset: 3px;
 .hero-screen .image-label.right { right: 6px; }
 .hero-screen .image-label.right::before { content: none; }
 .hero-brick .image-label.left { left: 20%; }
-.hero-cerave .image-label { top: 6px; bottom: auto; }
+.hero-terracotta .image-label { top: 6px; bottom: auto; }
 .teaser-overview { padding-block: clamp(26px,3.7vw,56px) clamp(30px,4vw,60px); }
 .teaser-overview .project-figure { margin: 0 auto; }
 .teaser-overview:has(.project-figure[hidden]), .teaser-overview:has(.poster-cover[hidden]) { display: none; }

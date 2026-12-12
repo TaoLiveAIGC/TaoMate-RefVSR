@@ -26,7 +26,7 @@
  const sections=new Map(data.sections.map(({id,title})=>[id,title]));
  const subjects=new Map(Object.entries(data.subjects||{}));
  const playerTemplate=$('galleryPlayerTemplate').content.firstElementChild;
- const packagingFilms=new Set(['cerave-lotion','dominos-package','alcohol-pads','serum','coffee','tea-tin']);
+ const packagingFilms=new Set(['terracotta-handwash','oat-crisp-bag','dry-sample-pouch','serum','coffee','tea-tin']);
  const categories=new Map([
    ['product-packaging','Packaging'], ['apparel-footwear','Apparel & Footwear'],
    ['objects-materials','Objects & Materials'], ['people-everyday-life','People & Everyday Life'],
@@ -43,7 +43,7 @@
    ['2k-super-resolution','2K Super-Resolution'],
    ['long-video-super-resolution','Long-Video Super-Resolution']
  ]);
- const textRestorationFilms=new Set(['shoulder','cerave-lotion','dominos-package','alcohol-pads','chiffon-cake','brick-pattern-lr64']);
+ const textRestorationFilms=new Set(['terracotta-handwash','oat-crisp-bag','dry-sample-pouch','steel-bench-gauge','brick-pattern-lr64']);
  const showcaseCategoryOf=film=>textRestorationFilms.has(film.id)?'text-restoration':
    film.subject==='animation'?'long-video-super-resolution':'2k-super-resolution';
  const orientation=film=>film.inputSize[0]>=film.inputSize[1]?'landscape':'portrait';
@@ -108,7 +108,6 @@
  }
 
  const fullFrame = {x:0, y:0, scale:1};
- const shoulderDetail = {x:1/3, y:.25625, scale:.4};
  function paintComparison(screen,canvas,ctx,drawable,divider,line,input,crop=fullFrame) {
    const box = screen.getBoundingClientRect();
    if (!box.width || !box.height) return;
@@ -147,13 +146,12 @@
    const slider = card.querySelector('.split');
    const motion = matchMedia('(prefers-reduced-motion: reduce)');
    const poster = new Image();
-   const crop = film.id==='shoulder' ? shoulderDetail : fullFrame;
    let divider = .5;
    let inView = false;
 
    function render() {
      const drawable = video.readyState >= 2 ? video : poster.complete ? poster : null;
-     paintComparison(screen, canvas, ctx, drawable, divider, line, slider, crop);
+     paintComparison(screen, canvas, ctx, drawable, divider, line, slider, fullFrame);
    }
 
    function sync() {
