@@ -1,7 +1,10 @@
 """Small CPU checkpoints exercise both loaders and the real full-clip Euler loop."""
+from functools import wraps
+import gc
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import traceback
 import unittest
 from unittest.mock import patch
 
@@ -18,9 +21,34 @@ from h3vsr.engine import denoise_latents
 from h3vsr.weights import _InferenceLoRA
 
 
+def _checkpoint_test(check):
+    """Keep mapped weights alive through inference, then release them before unlinking."""
+    @wraps(check)
+    def run(self):
+        with TemporaryDirectory() as directory:
+            try:
+                check(self, directory)
+            except BaseException as error:
+                # A traceback can keep loaded models and mock call arguments alive
+                # after the test function returns. Windows refuses to unlink them.
+                pending, seen = [error], set()
+                while pending:
+                    exc = pending.pop()
+                    if exc is not None and id(exc) not in seen:
+                        seen.add(id(exc))
+                        traceback.clear_frames(exc.__traceback__)
+                        pending.extend((exc.__context__, exc.__cause__))
+                raise
+            finally:
+                gc.collect()
+
+    return run
+
+
 class OffloadTests(unittest.TestCase):
+    @_checkpoint_test
     @torch.inference_mode()
-    def test_dit_full_sequence_and_adapter(self):
+    def test_dit_full_sequence_and_adapter(self, directory):
         arch = MiniMaxH3Architecture(
             num_layers=2, token_refiner_num_layers=1, hidden_size=32,
             num_attention_heads=2, ffn_hidden_size=48, text_dim=16,
@@ -30,14 +58,13 @@ class OffloadTests(unittest.TestCase):
         resident = MiniMaxH3DiT.allocate("cpu", arch)
         streamed = MiniMaxH3DiT.allocate("cpu", arch, stream_blocks=True)
         self.assertTrue(all(p.is_meta for p in streamed.blocks.parameters()))
-        with TemporaryDirectory() as directory:
-            state = {k: torch.randn_like(v) * .1 for k, v in resident.state_dict().items()}
-            save_file(state, Path(directory) / "model.safetensors")
-            a, b = torch.randn(4, 32), torch.randn(96, 4)
-            for model in (resident, streamed):
-                load_minimax_h3_dit_weights(model, directory)
-                for block in model.blocks:
-                    block.mlp.fc1 = _InferenceLoRA(block.mlp.fc1, a, b)
+        state = {k: torch.randn_like(v) * .1 for k, v in resident.state_dict().items()}
+        save_file(state, Path(directory) / "model.safetensors")
+        a, b = torch.randn(4, 32), torch.randn(96, 4)
+        for model in (resident, streamed):
+            load_minimax_h3_dit_weights(model, directory)
+            for block in model.blocks:
+                block.mlp.fc1 = _InferenceLoRA(block.mlp.fc1, a, b)
         self.assertFalse(any(p.is_meta for p in streamed.parameters()))
         clean = torch.randn(1, 24, 2, 4, 6)
         shared = dict(
@@ -60,10 +87,11 @@ class OffloadTests(unittest.TestCase):
         self.assertEqual([id(t) for t in before], [id(t) for t in after])
         torch.testing.assert_close(actual, baseline, rtol=0, atol=0)
 
+    @_checkpoint_test
     @patch.object(text_encoder, "HIDDEN_SIZE", 32)
     @patch.object(text_encoder, "SELECTED_LANGUAGE_LAYERS", 2)
     @torch.inference_mode()
-    def test_qwen_image_and_text(self):
+    def test_qwen_image_and_text(self, directory):
         config_type = text_encoder._transformers_qwen_symbols()[0]
         config = config_type(
             text_config=dict(hidden_size=32, vocab_size=128, intermediate_size=64,
@@ -74,17 +102,16 @@ class OffloadTests(unittest.TestCase):
             image_token_id=125, video_token_id=126, vision_start_token_id=123, vision_end_token_id=124,
         )
         allocate = text_encoder.MiniMaxH3TextEncoder.allocate
-        with TemporaryDirectory() as directory:
-            config.save_pretrained(directory)
-            resident = allocate(directory, device="cpu")
-            streamed = allocate(directory, device="cpu", stream_blocks=True)
-            self.assertTrue(all(p.is_meta for p in streamed.model.language_model.layers.parameters()))
-            state = {k: torch.randn_like(v) * .1 for k, v in resident.state_dict().items()}
-            save_file(state, Path(directory) / "model.safetensors")
-            index = {"weight_map": dict.fromkeys(state, "model.safetensors")}
-            (Path(directory) / "model.safetensors.index.json").write_text(json.dumps(index))
-            for model in (resident, streamed):
-                text_encoder.load_minimax_h3_text_weights(model, directory)
+        config.save_pretrained(directory)
+        resident = allocate(directory, device="cpu")
+        streamed = allocate(directory, device="cpu", stream_blocks=True)
+        self.assertTrue(all(p.is_meta for p in streamed.model.language_model.layers.parameters()))
+        state = {k: torch.randn_like(v) * .1 for k, v in resident.state_dict().items()}
+        save_file(state, Path(directory) / "model.safetensors")
+        index = {"weight_map": dict.fromkeys(state, "model.safetensors")}
+        (Path(directory) / "model.safetensors.index.json").write_text(json.dumps(index), encoding="utf-8")
+        for model in (resident, streamed):
+            text_encoder.load_minimax_h3_text_weights(model, directory)
         self.assertFalse(any(p.is_meta for p in streamed.parameters()))
         inputs = dict(input_ids=torch.tensor([1, 123, 125, 124, 2]), pixel_values=torch.randn(4, 1536),
                       image_grid_thw=torch.tensor([[1, 2, 2]]))
