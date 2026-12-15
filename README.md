@@ -9,14 +9,14 @@
 
 **Email** · [lyon.lxy@taobao.com](mailto:lyon.lxy@taobao.com) · [xuzeran.xzr@taobao.com](mailto:xuzeran.xzr@taobao.com) · [meiguang.jmg@taobao.com](mailto:meiguang.jmg@taobao.com)
 
-**2K in two steps.**
+**Draft cheaply at 480p, pick the best take, and upscale directly to 2K in two steps.**<br>
+Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC) (Taobao & Tmall Group).
 
-Built on H3-Ref2VA for reference-based video super-resolution.
-
-[![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
-[![Inference Code](https://img.shields.io/badge/Code-Inference-181717?logo=github&logoColor=white)](#inference)
-[![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
+[![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Interactive%20Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 [![Model Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Weights-yellow)](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR)
+[![Online Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Online%20Demo-HF%20Space-2ea043)](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)
+[![Baseline Comparisons](https://img.shields.io/badge/Comparisons-vs%20NVlabs%20%26%20MiniMax-153c30)](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons)
+[![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
 
 [![TaoMate-RefVSR overview](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/teaser/teaser-research-desktop.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 
@@ -24,23 +24,46 @@ Built on H3-Ref2VA for reference-based video super-resolution.
 
 ## News
 
+- **December 15, 2026:** Added **4-way interactive baseline comparisons** against [NVlabs Open-H3-Regenerate-2K-IC](https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K-IC) and [MiniMax H3 Official 2K](https://platform.minimax.cn/docs/api-reference/video-generation-v2-regeneration) on the [project page](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons), and linked the live single-GPU [Hugging Face Space demo](https://huggingface.co/spaces/hugging-apps/taomate-refvsr) (hosted by `hugging-apps`).
 - **December 10, 2026:** Released full-clip inference code and the **TaoMate-RefVSR adapter + paired latent upsampler** on [Hugging Face](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR).
 - **December 4, 2026:** Updated the effect demos and released the [interactive project page](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
+## Try Online (Zero Setup)
+
+Want to test TaoMate-RefVSR without downloading weights or setting up multi-GPU hardware? Try the live single-GPU Gradio demo hosted on Hugging Face Spaces:
+
+👉 **[Launch TaoMate-RefVSR on Hugging Face Spaces](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)** *(community/HF-hosted ZeroGPU demo running our native `h3vsr` inference code)*.
+
 ## Overview
 
-TaoMate-RefVSR uses optional reference images to guide two-step video super-resolution to 2K. A learned latent upsampler restores the spatial resolution, followed by a RAW generator adapter on the H3-Ref2VA backbone.
+TaoMate-RefVSR uses optional reference images to guide **two-step video super-resolution directly to 2K**. Instead of paying for repeated high-resolution video generations during prompt/motion iteration, creators can draft at low resolution (e.g., 480p), select the best clip, and recover fine product lettering, serial numbers, logos, and material textures from their original high-resolution reference photos in **2 Euler steps**.
 
-Our latent upsampler is based on **[LBH-123-AI's 3D latent upsampler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler)**, adapted for TaoMate-RefVSR and released with its paired generator adapter. See [third-party notices](THIRD_PARTY_NOTICES.md) for the architectural adaptations and MIT attribution.
+A learned 3D latent upsampler restores spatial resolution directly in latent space, followed by a RAW generator LoRA adapter on the **H3-Ref2VA** backbone. Our latent upsampler is based on **[LBH-123-AI's 3D latent upsampler](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler)**, adapted for TaoMate-RefVSR and released with its paired generator adapter. See [third-party notices](THIRD_PARTY_NOTICES.md) for the architectural adaptations and MIT attribution.
 
 The public runner processes the **entire input clip in each denoising step**. It does not split generation into three-second windows, carry generated frames between windows, or truncate the input to a fixed duration. Native VAE alignment padding is removed from the final video. Longer clips require more GPU memory; there is no automatic windowed fallback.
 
+## Baseline Comparisons
+
+Starting from the exact same 480p source clips, we compare TaoMate-RefVSR against the open-source reference-free baseline (**NVlabs Open-H3-Regenerate-2K-IC**) and the closed commercial service (**MiniMax H3 Official 2K Regeneration**):
+
+| Method | Availability | Steps | Input Handling (480p source) | Reference Images |
+| --- | --- | --- | --- | --- |
+| [NVlabs Open-H3-Regenerate-2K-IC](https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K-IC) | Open weights | 3 (`up3`) | Scaled & cropped to 1344×768 | Not supported (video + prompt) |
+| [MiniMax H3 Official 2K](https://platform.minimax.cn/docs/api-reference/video-generation-v2-regeneration) | Closed API | API managed | Adapted & padded to 1344×768 | Supported (multi-ref + prompt) |
+| **TaoMate-RefVSR (Ours)** | **Open code + weights** | **2 (Euler)** | **Direct 480p → 2K (3× scale)** | **Supported (multi-ref + optional HD prefix)** |
+
+[![Baseline comparison matrix: Input 480p vs NVlabs Open-H3 IC vs MiniMax H3 Official vs TaoMate-RefVSR](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/teaser/comparison-baselines-en.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons)
+
+> **Interactive 4-way videos & wipe sliders:** Explore all 5 synchronized comparison clips (Tea Tin, Egret Embroidery, Meadow Mail, Tidal Watch, Dual Ink Bottles) with their 4K references on the **[project page](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons)**.
+>
+> **Protocol & checkpoint note:** All three 2K outputs are 2560 × 1440 from the same 24 fps 480p source clips (synchronized on frames 0–120). Methods differ in prompts, reference-image conditioning, preprocessing, and encoding. The TaoMate-RefVSR samples shown above use experimental checkpoint `step2900_raw` (2 steps, σ = 0.5, seed 42); outputs from the public Hugging Face release checkpoint may differ slightly.
+
 ## Demos
 
-Visit the [interactive gallery](https://taoliveaigc.github.io/TaoMate-RefVSR/#collection) to play videos and drag the comparison divider. Each case also links to its input and restored video. The gallery includes experimental variants; it is not a byte-exact regression suite for this full-clip release.
+Visit the [interactive gallery](https://taoliveaigc.github.io/TaoMate-RefVSR/#collection) to browse 29 categorized demos (Text Restoration, 2K Super-Resolution, Long-Video Super-Resolution) with interactive wipe sliders and frame-by-frame stepping.
 
 - **[`main`](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/main):** inference code and documentation.
-- **[`demo`](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/demo):** project website, images, and fonts, served by GitHub Pages.
+- **[`demo`](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/demo):** project website, baseline comparisons, images, and fonts, served by GitHub Pages.
 - **[Demo videos](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/tag/demo-2026-12-04):** original-quality MP4 files hosted in this repository's GitHub Releases.
 
 ## Installation
@@ -56,7 +79,7 @@ pip install -U pip
 pip install -e .
 ```
 
-The default launch uses one node with **8 GPUs** (`--tp 4 --ulysses 2`). `--tp` controls tensor parallelism; `--ulysses` controls sequence parallelism. The required GPU count is their product. Memory usage depends on the complete clip's duration, resolution, and reference images.
+The default launch uses one node with **8 GPUs** (`--tp 4 --ulysses 2`). `--tp` controls tensor parallelism and `--ulysses` controls sequence parallelism; set their product to match your available GPU count (e.g., `--tp 2 --ulysses 2` for 4 GPUs or `--tp 1 --ulysses 1` for a single high-memory GPU). Memory usage depends on the complete clip's duration, resolution, and reference images.
 
 ## Model Weights
 
@@ -83,14 +106,14 @@ The adapter and upsampler are released as a matched pair and retain their origin
 
 ## Inference
 
-**For better visual quality, we recommend upscaling to 2K.** Choose `--scale` based on the input resolution. For example, `--scale 2` takes a 1280 × 720 video to 2560 × 1440, or a 720 × 1280 portrait video to 1440 × 2560.
+**For best visual quality, we recommend targeting 2K output (2560 × 1440 or 1440 × 2560).** Choose `--scale` based on your input resolution:
 
-Prepare a detailed `prompt.txt` and a clear reference image using the [usage recommendations](#usage-recommendations) below.
+### 1. 720p → 2K (2× scale)
 
 ```bash
 python infer.py \
-  --input input.mp4 \
-  --output outputs/restored.mp4 \
+  --input input_720p.mp4 \
+  --output outputs/restored_2k.mp4 \
   --model-root weights/MiniMax-H3 \
   --weights weights/TaoMate-RefVSR \
   --prompt-file prompt.txt \
@@ -98,16 +121,31 @@ python infer.py \
   --scale 2
 ```
 
+### 2. 480p → 2K directly (3× scale with multi-reference images)
+
+```bash
+python infer.py \
+  --input input_480p.mp4 \
+  --output outputs/restored_2k.mp4 \
+  --model-root weights/MiniMax-H3 \
+  --weights weights/TaoMate-RefVSR \
+  --prompt-file prompt.txt \
+  --ref ref_front.png \
+  --ref ref_side.png \
+  --scale 3 \
+  --size 2560x1440
+```
+
 `--ref` is optional and repeatable. Supply references in the same order as the `<Picture 1>`, `<Picture 2>`, … references in your prompt. Use `--prompt-file prompt.txt` for a longer UTF-8 prompt. If a matching high-resolution opening frame is available, add `--hd-reference opening_frame.png`; it is a read-only prefix, not generated-frame feedback.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--scale` | `2` | Spatial scale: `2`, `3`, or `4` |
-| `--size` | Input size × scale | Optional final center-crop size, e.g. `1440x2560` |
+| `--size` | Input size × scale | Optional final center-crop size, e.g. `2560x1440` or `1440x2560` |
 | `--steps` | `2` | Full-clip Euler steps; `1` is also supported |
 | `--sigma` | `0.5` | Initial noise strength |
 | `--seed` | `42` | Noise seed |
-| `--tp`, `--ulysses` | `4`, `2` | Single-node parallel topology |
+| `--tp`, `--ulysses` | `4`, `2` | Single-node parallel topology (`tp × ulysses` = GPU count) |
 | `--work-dir` | System temporary directory | Location for decoded frames and intermediate media |
 
 The video is sampled at **24 fps** over its full duration. The final output retains that duration to the nearest 24-fps frame and preserves the source audio content (AAC re-encoded). Inputs without audio remain silent. Output paths must be new files.
@@ -137,6 +175,14 @@ Keep the original lighting, colors, and background consistent across frames.
 Produce natural, temporally consistent detail without exaggerated sharpening.
 ```
 
+## Roadmap
+
+- [x] Interactive project page & 2K restoration gallery
+- [x] Full-clip inference code & paired weights on Hugging Face
+- [x] 4-way baseline comparisons (vs. NVlabs Open-H3 IC & MiniMax H3 Official)
+- [ ] Single-GPU / low-VRAM offload support & multi-GPU memory benchmarks
+- [ ] Technical report on arXiv
+
 ## Tests
 
 ```bash
@@ -151,13 +197,26 @@ End-to-end smoke tests passed on **8× RTX PRO 5000 72 GB** with the documented 
 
 <a name="paper-arxiv"></a>Coming soon.
 
+## Citation
+
+If you find TaoMate-RefVSR useful in your research or projects, please consider citing:
+
+```bibtex
+@misc{li2026taomaterefvsr,
+  title  = {TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution},
+  author = {Xinyang Li and Zeran Xu and Bihan Li and Qiaonan Li and Qijun Gan and Chenwei Zhang and Meiguang Jin and Junfeng Ma},
+  year   = {2026},
+  howpublished = {\url{https://github.com/TaoLiveAIGC/TaoMate-RefVSR}}
+}
+```
+
 ## Related Projects
 
-[TaoMate](https://github.com/TaoLiveAIGC/TaoMate) · [TaoMate-FVSR](https://github.com/TaoLiveAIGC/TaoMate-FVSR) · [TaoMate-HD](https://github.com/TaoLiveAIGC/TaoMate-HD)
+[TaoMate-H3](https://github.com/TaoLiveAIGC/TaoMate-H3) · [TaoMate](https://github.com/TaoLiveAIGC/TaoMate) · [TaoMate-FVSR](https://github.com/TaoLiveAIGC/TaoMate-FVSR) · [TaoMate-HD](https://github.com/TaoLiveAIGC/TaoMate-HD)
 
 ## Acknowledgements and License
 
-We thank [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) for the Ref2VA foundation and [LBH-123-AI](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler) for the MIT-licensed 3D latent upsampler on which our upsampler is based.
+We thank [MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3) for the Ref2VA foundation, [LBH-123-AI](https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler) for the MIT-licensed 3D latent upsampler on which our upsampler is based, and `hugging-apps` for hosting the single-GPU Gradio Space demo.
 
 The H3 model and model derivatives are subject to the [MiniMax H3 Community License](third_party/MiniMax-H3-Community-License.txt), including its territorial and use terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for software licenses and attribution.
 

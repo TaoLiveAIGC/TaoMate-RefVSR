@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "taomate-refvsr"
-authors = [{ name = "信熠" }]
+authors = [{ name = "TaoLiveAIGC Team" }]
 version = "0.1.0"
 description = "Reference-guided video super-resolution with MiniMax-H3"
 readme = "README.md"
