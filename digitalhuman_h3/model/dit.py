@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from typing import Any
 
 import torch
@@ -33,6 +34,7 @@ from .layers import (
     MiniMaxH3TokenRefiner,
     rope_cos_sin_cache,
 )
+from .offload import active_blocks
 
 
 MINIMAX_H3_FP32_PARAM_NAMES = frozenset(
@@ -97,6 +99,7 @@ class MiniMaxH3DiT(nn.Module):
         *,
         parallel_context: ParallelContext | None = None,
         load_time_w8a8_policy: str | None = None,
+        stream_blocks: bool = False,
     ) -> None:
         super().__init__()
         self.arch = architecture or MiniMaxH3Architecture()
@@ -137,16 +140,22 @@ class MiniMaxH3DiT(nn.Module):
         if load_time_w8a8_policy is not None:
             raise ValueError("H3-VSR uses native BF16 projections")
 
+        self.stream_blocks = stream_blocks
         self.blocks = nn.ModuleList()
-        for index in range(self.arch.num_layers):
-            block = MiniMaxH3DiTBlock(
-                self.arch,
-                context=context,
-                load_time_w8a8_names=load_time_w8a8_names,
-                module_prefix=f"blocks.{index}",
-            )
-            block.attn.layer_name = f"blocks.{index}"
-            self.blocks.append(block)
+        with torch.device("meta") if stream_blocks else nullcontext():
+            for index in range(self.arch.num_layers):
+                block = MiniMaxH3DiTBlock(
+                    self.arch,
+                    context=context,
+                    load_time_w8a8_names=load_time_w8a8_names,
+                    module_prefix=f"blocks.{index}",
+                )
+                block.attn.layer_name = f"blocks.{index}"
+                if stream_blocks:
+                    # Bound only token-independent operations. Attention sees
+                    # the complete packed sequence, including all references.
+                    block.attn.chunk_rows = block.mlp.chunk_rows = 16_384
+                self.blocks.append(block)
         self._load_time_w8a8_policy = load_time_w8a8_policy
         self.layer_names = ["blocks"]
         self.final_layer = MiniMaxH3FinalLayer(self.arch, context=context)
@@ -197,6 +206,7 @@ class MiniMaxH3DiT(nn.Module):
         *,
         parallel_context: ParallelContext | None = None,
         load_time_w8a8_policy: str | None = None,
+        stream_blocks: bool = False,
     ) -> "MiniMaxH3DiT":
         """Allocate TP-local parameter storage directly on the target device."""
 
@@ -205,6 +215,7 @@ class MiniMaxH3DiT(nn.Module):
                 architecture,
                 parallel_context=parallel_context,
                 load_time_w8a8_policy=load_time_w8a8_policy,
+                stream_blocks=stream_blocks,
             )
 
     def _validate_topology(self) -> None:
@@ -551,7 +562,7 @@ class MiniMaxH3DiT(nn.Module):
                 alpha=MINIMAX_H3_ADALN_MODALITY_NUM,
             )
         cu_seqlens = cu_seqlens.to(device)
-        for block in self.blocks:
+        for block in active_blocks(self.blocks, self.stream_blocks):
             hidden = block(
                 hidden,
                 adaln_input=adaln_input,

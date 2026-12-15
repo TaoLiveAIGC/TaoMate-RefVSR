@@ -34,10 +34,19 @@ def main(argv=None):
     parser.add_argument("--steps", type=int, choices=(1, 2), default=2, help="Full-video Euler steps (default: 2)")
     parser.add_argument("--sigma", type=float, default=0.5, help="Initial noise strength (default: 0.5)")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--tp", type=int, default=4, help="Tensor parallel ranks (default: 4)")
-    parser.add_argument("--ulysses", type=int, default=2, help="Sequence parallel ranks per TP group (default: 2)")
+    parser.add_argument("--low-vram", action="store_true",
+                        help="Stream Qwen and H3 transformer blocks from CPU on a single GPU")
+    parser.add_argument("--tp", type=int, help="Tensor parallel ranks (default: 4, or 1 with --low-vram)")
+    parser.add_argument("--ulysses", type=int, help="Sequence parallel ranks per TP group (default: 2, or 1 with --low-vram)")
     parser.add_argument("--work-dir", type=Path, help="Parent directory for temporary decoded media")
     args = parser.parse_args(argv)
+    defaults = (1, 1) if args.low_vram else (4, 2)
+    if args.tp is None:
+        args.tp = defaults[0]
+    if args.ulysses is None:
+        args.ulysses = defaults[1]
+    if args.low_vram and (args.tp, args.ulysses) != (1, 1):
+        parser.error("--low-vram requires --tp 1 --ulysses 1.")
     if (args.sigma is not None and not 0 < args.sigma <= 1) or min(args.tp, args.ulysses) < 1:
         parser.error("Choose 0 < sigma <= 1 and positive parallel group sizes.")
     if args.output.exists():
@@ -65,9 +74,12 @@ def main(argv=None):
     if not (args.model_root / "Ref2VA").is_dir():
         parser.error("--model-root must contain Ref2VA/.")
     if "LOCAL_RANK" not in os.environ:
+        env = os.environ.copy()
+        if args.low_vram and "PYTORCH_CUDA_ALLOC_CONF" not in env:
+            env.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
         subprocess.run([sys.executable, "-m", "torch.distributed.run", "--standalone",
                         f"--nproc-per-node={args.tp * args.ulysses}", "--module", "h3vsr.cli", *argv],
-                       check=True)
+                       check=True, env=env)
         return
     from .pipeline import restore
     restore(args)
