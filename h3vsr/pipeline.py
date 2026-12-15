@@ -5,6 +5,7 @@ from contextlib import ExitStack
 from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
 
 import torch
 import torch.distributed as dist
@@ -31,6 +32,26 @@ def free_cached_memory():
     torch.cuda.empty_cache()
 
 
+def _stage_reporter(device, rank):
+    """Measure completed stages on rank zero, including memory held over from prior stages."""
+    start = perf_counter()
+
+    def report(stage):
+        nonlocal start
+        if rank != 0:
+            return
+        torch.cuda.synchronize(device)
+        elapsed = perf_counter() - start
+        allocated = torch.cuda.max_memory_allocated(device) / 2**30
+        reserved = torch.cuda.max_memory_reserved(device) / 2**30
+        print(f"[rank 0] {stage}: {elapsed:.2f}s, CUDA peak allocated {allocated:.2f} GiB, "
+              f"reserved {reserved:.2f} GiB", flush=True)
+        torch.cuda.reset_peak_memory_stats(device)
+        start = perf_counter()
+
+    return report
+
+
 def restore(args):
     rank, local_rank, world = (int(os.environ[k]) for k in ("RANK", "LOCAL_RANK", "WORLD_SIZE"))
     if world != args.tp * args.ulysses or int(os.environ["LOCAL_WORLD_SIZE"]) != world:
@@ -40,6 +61,7 @@ def restore(args):
     dist.init_process_group("nccl", timeout=timedelta(hours=3))
     try:
         context = parallel_groups(args.tp, args.ulysses, rank)
+        report = _stage_reporter(device, rank)
         with ExitStack() as stack, use_parallel_context(context):
             directory = [None]
             if rank == 0:
@@ -51,13 +73,15 @@ def restore(args):
             dist.broadcast_object_list(directory, src=0, device=device)
             stack.enter_context(torch.inference_mode())
             media = PreparedMedia.load(Path(directory[0]))
+            report("Prepare media")
             sigma = args.sigma
             if rank == 0:
                 print("Encoding video, text and ordered references", flush=True)
                 print("Input frames:", media.frame_count, "HD prefix frames:", 5 if args.hd_reference else 0, flush=True)
             shared = encode_conditions(args.model_root, media, args.prompt, args.ref, args.hd_reference,
-                                       device=device, seed=args.seed, context=context)
+                                       device=device, seed=args.seed, context=context, on_stage_end=report)
             free_cached_memory()
+            report("Qwen prompt encoding")
             geom = media.geometry
             target = tuple(geom[key] for key in ("video_latent_t", "video_latent_h", "video_latent_w"))
             weights = load_weights(args.weights)
@@ -66,6 +90,7 @@ def restore(args):
                 print("Upscaling the full video latent", flush=True)
             clean = upscale_latents(shared.pop("lr_native"), target, weights.upscaler_state, config, device)
             free_cached_memory()
+            report("Latent upsampling")
             if rank == 0:
                 print("Loading the H3 backbone and RAW adapter", flush=True)
             pipe = MiniMaxH3NativePipeline(model_root=args.model_root, variant="ref2va", device=device,
@@ -74,7 +99,10 @@ def restore(args):
             transformer = pipe.load_transformer()
             weights.apply_generator(transformer)
             del weights
+            report("DiT and adapter loading")
+
             def progress(step, steps):
+                report(f"Denoise {step}/{steps}")
                 print(f"Full clip: Euler step {step}/{steps}", flush=True)
             result = denoise_latents(transformer, clean, shared, geom, device, context,
                                      sigma=sigma, steps=args.steps, seed=args.seed,
@@ -86,6 +114,7 @@ def restore(args):
                 print("Decoding the full sequence", flush=True)
             decode_output(args.model_root, result, media, args.output, device=device, context=context)
             dist.barrier()
+            report("Video decode and export")
             if rank == 0:
                 print(f"Saved {args.output}", flush=True)
     finally:
