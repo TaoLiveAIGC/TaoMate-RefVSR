@@ -25,6 +25,8 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 
 ## News
 
+- **December 15, 2026:** [**Run the tea box example with the public 1550-raw release**](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip). The 18 MB ZIP includes the 480p source, front and side views, a prompt with the label text, and both ComfyUI workflows. [Compare the same frame at 1 second](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/comparison.jpg).
+
 - **December 15, 2026:** The [**ComfyUI node and workflow**](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) are available on the dedicated `comfyui` branch. Run on one NVIDIA GPU using the existing `1550-raw` weights.
 
 - **December 15, 2026:** Added **4-way interactive baseline comparisons** against [NVlabs Open-H3-Regenerate-2K-IC](https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K-IC) and [MiniMax H3 Official 2K](https://platform.minimax.cn/docs/api-reference/video-generation-v2-regeneration) on the [project page](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons), and linked the live single-GPU [Hugging Face Space demo](https://huggingface.co/spaces/hugging-apps/taomate-refvsr) (hosted by `hugging-apps`).
@@ -38,6 +40,10 @@ Want to test TaoMate-RefVSR without downloading weights or setting up multi-GPU 
 👉 **[Launch TaoMate-RefVSR on Hugging Face Spaces](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)** *(community/HF-hosted ZeroGPU demo running our native `h3vsr` inference code)*.
 
 ## Run locally in ComfyUI
+
+**Start with [the tea box example](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip).** After installing the node, copy the three files from `input/` to `ComfyUI/input/`, drop `workflows/Tea.json` onto the canvas and click **Run**. Watch the side panel rotate into view at 4.5 s. The front image also guides the opening frame. Small lettering can change in motion.
+
+The ZIP contains no weights. Reuse a matching original H3 Ref2VA directory and add the [RefVSR weights and config](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/tree/main) (3.86 GB). A fresh base download adds about 144 GB. The browser demo previews up to 3 seconds at 2×, while the local tea example uses 3×.
 
 [Install the node](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Download the workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the API example](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr_api.json)
 
