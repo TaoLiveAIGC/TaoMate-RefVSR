@@ -43,7 +43,7 @@ Want to test TaoMate-RefVSR without downloading weights or setting up multi-GPU 
 
 Install the `comfyui` branch under `custom_nodes`, follow the setup guide, then restart ComfyUI and drag the workflow onto the canvas. Connect a video and up to four reference images. The default **balanced** profile uses the existing MiniMax-H3 Ref2VA base, TaoMate adapter and paired upsampler.
 
-In a [Linux test](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#single-gpu-measurements), one RTX PRO 5000 Blackwell 72 GB processed 121 frames from 854 × 480 to 2560 × 1440 in about 10 minutes. Peak device usage was 19.20 GiB and peak host RSS was 50.23 GiB. Longer clips need more memory. Windows support is experimental.
+In a [Linux test](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#single-gpu-measurements), a single GPU processed 121 frames from 854 × 480 to 2560 × 1440 in about 10 minutes. Peak device usage was 19.20 GiB and peak host RSS was 50.23 GiB. Longer clips need more memory. Windows support is experimental.
 
 ## Overview
 
@@ -203,7 +203,7 @@ python -m unittest discover -s tests -v
 
 CPU tests check full-clip forward counts, reference/audio immutability, prefix time alignment, and media duration/padding. They do not measure restoration quality or replace a CUDA end-to-end run.
 
-End-to-end smoke tests passed on **8× RTX PRO 5000 72 GB** with the documented dependency versions: a 1-second clip without references and a 6-second clip with reference-image and HD-prefix conditioning, at 2× scale (256×256 output). The outputs retained 24/144 frames and audio, passed full decoding, and used exactly two full-clip forwards each. These are execution checks, not a 2K quality benchmark.
+End-to-end smoke tests passed on eight GPUs with the documented dependency versions. We tested a 1-second clip without references and a 6-second clip with reference-image and HD-prefix conditioning at 2× scale (256×256 output). The outputs retained all 24 and 144 frames respectively, preserved audio, passed full decoding and used exactly two full-clip forwards each. These tests check execution only.
 
 ## Paper / arXiv
 
