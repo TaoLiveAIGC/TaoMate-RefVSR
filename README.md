@@ -108,6 +108,10 @@ The adapter and upsampler are released as a matched pair and retain their origin
 
 ## ComfyUI
 
+**[Download the tea example · 18 MB](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip)** · [See the public 1550-raw result at frame 24](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/comparison.jpg)
+
+Follow the box as it turns. The example includes an AI-generated 480p clip, two reference images, a prompt containing the label text, and two workflows. The front image also guides the first frame. The ZIP contains no weights.
+
 [Download the visual workflow](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the workflow](workflows/taomate_refvsr.json) · [API prompt](workflows/taomate_refvsr_api.json) · [Download the node ZIP](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/archive/refs/heads/comfyui.zip)
 
 **Already have the public weights?** Reuse the same adapter and upsampler. Both files have the safetensors metadata tag `release=1550-raw`. The ComfyUI integration and both memory profiles use this existing release.
@@ -143,6 +147,23 @@ python main.py --disable-cuda-malloc --disable-dynamic-vram
 
 Set the variables in the shell or launcher that starts ComfyUI. If both environments already use compatible packages, omit `TAOMATE_PYTHON` to run the worker with the ComfyUI interpreter. The flags above reproduce the tested allocator configuration. Allow local GPU memory to be released before starting another large job.
 
+### Check or complete local weights
+
+Run this optional check from the ComfyUI folder before downloading anything. If you already have the original Ref2VA directory and RefVSR weights, set the two paths above first. Use your worker Python in place of `"$TAOMATE_PYTHON"` if the variable is unset.
+
+```bash
+"$TAOMATE_PYTHON" custom_nodes/TaoMate-RefVSR/tools/prepare_weights.py
+```
+
+The default check works offline. It lists missing files, size conflicts and available space, and returns exit code 1 when files are missing or conflict. Add `--verify` to hash existing large weights too.
+
+| Optional argument | Files fetched after confirmation | Size from scratch |
+|---|---|---:|
+| `--download refvsr` | Missing public 1550-raw weights and configuration | 3.86 GB |
+| `--download h3` | Missing original MiniMax Ref2VA components, including VAE code | 144.05 GB |
+
+Choose one group at a time. Review the source revision and type the group name to proceed. The tool verifies each downloaded file, requires a filesystem that supports hard links, and leaves existing files intact. Allow extra space for caches and outputs.
+
 ### Check a single-GPU installation
 
 From the ComfyUI directory, run the [preflight](tools/verify_single_gpu.py) in the same environment as the server. It checks the worker dependencies, CUDA, native BF16, FFmpeg with libx264, FFprobe, local H3 files and the public adapter and upsampler headers. It does not start inference or measure how much memory a given video will need.
@@ -157,7 +178,7 @@ python custom_nodes/TaoMate-RefVSR/tools/verify_single_gpu.py --comfy-root .
 .\python_embeded\python.exe -s -X utf8 .\ComfyUI\custom_nodes\TaoMate-RefVSR\tools\verify_single_gpu.py --comfy-root .
 ```
 
-If you have the separate Tea example, copy its three input files into `ComfyUI/input`. Start ComfyUI, then append `--workflow /path/to/Tea_API.json --port 8188 --run` to the check command. This mode accepts only the original Tea graph and inputs. It submits one job to the local server, reports cache hits and checks all 121 frames of the saved MP4. For other clips, use the node directly.
+To try the [tea example](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip), copy all three files from `input/` into `ComfyUI/input/`. Start ComfyUI and drag `workflows/Tea.json` onto the canvas. Alternatively, append `--workflow /path/to/workflows/Tea_API.json --port 8188 --run` to the check command. This option accepts only the original tea graph and inputs. It submits one job to the local server, reports cache hits and checks all 121 frames of the saved MP4. For other clips, use the node directly.
 
 ### Restore a clip
 
