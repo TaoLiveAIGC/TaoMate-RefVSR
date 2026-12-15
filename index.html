@@ -8,20 +8,20 @@
   <title>TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution</title>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://taoliveaigc.github.io/TaoMate-RefVSR/">
-  <meta property="og:title" content="TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution">
-  <meta property="og:description" content="Open-source two-step 2K video super-resolution guided by reference images. Compare against NVlabs Open-H3-Regenerate-2K-IC and MiniMax H3 Official 2K, or try the live Hugging Face Space demo.">
-  <meta property="og:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/teaser/teaser-research-desktop.jpg?v=20261212-v1">
-  <meta property="og:image:width" content="2400">
-  <meta property="og:image:height" content="1490">
-  <meta property="og:image:alt" content="TaoMate-RefVSR accepts a video and optional reference images and generates 2K video in two steps. Matched frames show text repair and fine-detail recovery.">
+  <meta property="og:title" content="TaoMate-RefVSR vs. NVIDIA Open-H3 IC and the MiniMax H3 API">
+  <meta property="og:description" content="Compare five 480p clips at 2K. Inspect watch engravings, embroidered feathers and ink labels at matched frames, then try the public 1550-raw workflow.">
+  <meta property="og:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/examples/compare-1550/poster.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="Tea box at the same frame in the 480p input, NVIDIA Open-H3 IC, the MiniMax H3 API and TaoMate-RefVSR 1550.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution">
-  <meta name="twitter:description" content="Open-source 2-step 480p-to-2K video super-resolution guided by reference images. Code, weights, and live Hugging Face Space demo available.">
-  <meta name="twitter:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/teaser/teaser-research-desktop.jpg?v=20261212-v1">
+  <meta name="twitter:title" content="TaoMate-RefVSR vs. NVIDIA Open-H3 IC and the MiniMax H3 API">
+  <meta name="twitter:description" content="Compare five 480p clips at 2K. Inspect watch engravings, embroidered feathers and ink labels at matched frames, then try the public 1550-raw workflow.">
+  <meta name="twitter:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/examples/compare-1550/poster.jpg">
   <link rel="icon" href="./taomate.svg?v=poster-1">
   <link rel="stylesheet" href="./style.css?v=poster-1">
   <link rel="stylesheet" href="./teaser.css?v=20261215-comfyui">
-  <link rel="stylesheet" href="./baselines.css?v=20261215-v1">
+  <link rel="stylesheet" href="./baselines.css?v=20261215-release1550">
   <script defer src="./cases.js?v=20261212-v1"></script>
   <script defer src="./visibility.js?v=poster-1"></script>
   <script defer src="./player.js?v=20261215-v1"></script>
@@ -35,7 +35,7 @@
     <a class="brand" href="#top" aria-label="TaoMate RefVSR"><img src="./taomate.svg?v=poster-1" width="31" height="31" alt="">TaoMate<span class="product-name">RefVSR</span></a>
     <nav aria-label="Project navigation">
       <a href="#results-figure">Overview</a>
-      <a href="#comparisons">Comparisons</a>
+      <a href="#compare-1550">Comparisons</a>
       <a href="#collection">Demos</a>
       <a href="#projects" class="projects-nav">TaoMate projects</a>
       <a class="nav-pill" href="https://huggingface.co/spaces/hugging-apps/taomate-refvsr" target="_blank" rel="noopener">Try Online Demo ↗</a>
@@ -50,7 +50,10 @@
         <h2>2K in <em>two steps.</em></h2>
         <p class="hero-description">Reference-Based Two-Step Video Super-Resolution</p>
         <p class="hero-workflow">Love the motion but can't read the label? Keep your favorite 480p take. Use reference images to guide small lettering and fine textures as you upscale to 2K in two Euler steps.</p>
-        <p class="hero-foundation"><a class="resource-link" href="./examples/tea-1550/">Inspect the turning tea box <span>480p vs. 2K · Drag to compare →</span></a></p>
+        <p class="release-entry">
+          <a class="resource-link" href="#compare-1550">NVIDIA Open-H3 IC vs. MiniMax H3 API vs. RefVSR 1550 ↓</a>
+          <a href="./examples/tea-1550/">Inspect the turning tea box · Drag to compare →</a>
+        </p>
         <p class="hero-foundation" id="authors"><strong>Authors</strong><br>
           <a href="mailto:lyon.lxy@taobao.com">Xinyang&nbsp;Li</a>, <a href="mailto:xuzeran.xzr@taobao.com">Zeran&nbsp;Xu</a>, Bihan&nbsp;Li, Qiaonan&nbsp;Li, Qijun&nbsp;Gan, Chenwei&nbsp;Zhang, <a href="mailto:meiguang.jmg@taobao.com">Meiguang&nbsp;Jin</a>, Junfeng&nbsp;Ma</p>
         <address class="hero-foundation author-emails"><strong>Email</strong> · <a href="mailto:lyon.lxy@taobao.com">lyon.lxy@taobao.com</a> · <a href="mailto:xuzeran.xzr@taobao.com">xuzeran.xzr@taobao.com</a> · <a href="mailto:meiguang.jmg@taobao.com">meiguang.jmg@taobao.com</a></address>
@@ -94,6 +97,45 @@
       </div>
     </div>
   </section>
+  <section class="baselines-section release-comparison" id="compare-1550" aria-labelledby="release-heading">
+    <div class="wrap">
+      <div class="baselines-header">
+        <div>
+          <p class="baselines-eyebrow">Public release · 1550-raw · Five AI-generated scenes</p>
+          <h2 id="release-heading">NVIDIA Open-H3 IC vs. MiniMax H3 API vs. RefVSR</h2>
+          <p class="baselines-lead">The fourth row shows frame 108 of the watch clip. <strong>RefVSR 1550 and the MiniMax API both keep the engraving T-08 / 036 legible.</strong> The NVIDIA Open-H3 IC output looks closer to the blurry draft, where the last digit resembles a 5. The reference image shows a 6.</p>
+        </div>
+        <div class="release-tools">
+          <a href="#watch-1550">Watch all five · 25 s ↓</a>
+          <a href="./examples/compare-1550/comparison-1550.jpg" target="_blank" rel="noopener">Full-size image ↗</a>
+        </div>
+      </div>
+      <figure class="release-matrix">
+        <p class="release-phone">Tap to open the image, then pinch to zoom in on any detail.</p>
+        <a href="./examples/compare-1550/comparison-1550.jpg" target="_blank" rel="noopener" aria-label="Open the full-size comparison of all five scenes in a new tab">
+          <img src="./examples/compare-1550/comparison-1550.jpg" width="2560" height="2560" decoding="async" alt="Matched crops of tea packaging, embroidered feathers, a felt bag, a watch and two ink bottles. From left to right, the 480p source, NVIDIA Open-H3 IC, MiniMax H3 2K API and TaoMate-RefVSR 1550-raw.">
+        </a>
+        <figcaption>Each row starts with the same 480p clip. In these runs, <a href="https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K-IC" target="_blank" rel="noopener">NVIDIA Open-H3-Regenerate-2K-IC</a> used no reference images. The <a href="https://platform.minimax.cn/docs/api-reference/video-generation-v2-regeneration" target="_blank" rel="noopener">official MiniMax H3 2K API</a> and <a href="https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR" target="_blank" rel="noopener">TaoMate-RefVSR 1550-raw</a> used the same stills. RefVSR also used the first still as an HD opening frame and included label text in its prompt. Prompts, preprocessing and encoding differ across methods.</figcaption>
+      </figure>
+      <div class="release-motion" id="watch-1550">
+        <div>
+          <p class="baselines-eyebrow">Original speed · 24 fps</p>
+          <h3>Watch the full shots.</h3>
+          <p>Follow the white stitches as the sleeve moves and the labels as the bottles cross. In these clips, RefVSR shows clearer layers of embroidered feathers and sharper label text than Open-H3 IC. MiniMax picks out finer fibers on the felt bird’s head.</p>
+          <p>Five clips · 121 frames each · 605 frames total</p>
+          <div class="release-tools">
+            <a href="./examples/compare-1550/comparison-1550.mp4" target="_blank" rel="noopener">Open video ↗</a>
+            <a href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/demo/examples/compare-1550/README.md" target="_blank" rel="noopener">Run details ↗</a>
+          </div>
+        </div>
+        <video controls playsinline muted preload="none" poster="./examples/compare-1550/poster.jpg" src="./examples/compare-1550/comparison-1550.mp4" aria-label="Five full-length comparisons of NVIDIA Open-H3 IC, MiniMax H3 API and TaoMate-RefVSR 1550-raw alongside the 480p sources"></video>
+      </div>
+      <div class="release-tools release-more">
+        <a href="./examples/tea-1550/#test">How much do reference images help? Try the separate test →</a>
+        <a href="#comparisons">Earlier experimental 2900 comparison ↓</a>
+      </div>
+    </div>
+  </section>
   <section class="teaser-overview" aria-label="TaoMate-RefVSR at a glance">
     <div class="wrap">
       <figure class="project-figure" id="results-figure">
@@ -113,8 +155,9 @@
     <div class="wrap">
       <div class="baselines-header">
         <div>
-          <p class="baselines-eyebrow">Baseline Comparisons</p>
+          <p class="baselines-eyebrow">Earlier experimental comparison · step2900_raw</p>
           <h2 id="comparisonsHeading">vs. NVlabs Open-H3 IC &amp; MiniMax H3 Official</h2>
+          <div class="release-tools"><a href="#compare-1550">See the public 1550-raw comparison ↑</a></div>
           <p class="baselines-lead">Starting from the exact same 480p source clips, compare reference-free open upscaling (<strong>NVlabs Open-H3-Regenerate-2K-IC</strong>), closed commercial 2K regeneration (<strong>MiniMax H3 Official</strong>), and our open-source two-step <strong>TaoMate-RefVSR</strong>.</p>
         </div>
       </div>

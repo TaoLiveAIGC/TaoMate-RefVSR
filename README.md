@@ -7,6 +7,8 @@
 
 This branch contains the static [project website](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
+The [five-shot comparison](https://taoliveaigc.github.io/TaoMate-RefVSR/#compare-1550) shows NVIDIA Open-H3 IC, MiniMax H3 API and public RefVSR 1550-raw outputs. [See the input conditions, examples and limitations](examples/compare-1550/README.md).
+
 The [interactive tea example](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/) uses the public 1550-raw release. [Inspect the experiment and workflows](examples/tea-1550/REPRODUCE.md) for a separate run with zero and two reference images, no HD opening frame and no transcribed label text.
 
 - [Main repository](https://github.com/TaoLiveAIGC/TaoMate-RefVSR): full-clip inference code and documentation.

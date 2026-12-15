@@ -1,0 +1,152 @@
+{
+  "A": {
+    "source": {
+      "sha256": "b9c633ed594b1b3d89a6bbdeed72bca76809b43c13456a755e75493980b47e28",
+      "width": 854,
+      "height": 480,
+      "frames": 121,
+      "fps": 24
+    },
+    "NVIDIA Open-H3-Regenerate-2K-IC": {
+      "sha256": "eb7ad5f91396e16aa3385f249ec6b05c8ae8c7fd2bfe344f81173db931ea18c5",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    },
+    "MiniMax H3 2K API": {
+      "sha256": "c9b406cfa4070fd6c7be1dbfcb7e896942d8c48f70fbe0c06e847083523496d3",
+      "width": 2560,
+      "height": 1440,
+      "frames": 124,
+      "fps": 24
+    },
+    "TaoMate-RefVSR 1550-raw": {
+      "sha256": "d61d5af1c01e44e81526a7f075b956810195b70c79e1eecad55f003c902c4e70",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    }
+  },
+  "B": {
+    "source": {
+      "sha256": "557c403929f9bd65419ce2ecd21dba50e85eb90fa5180cd06350567a605211d7",
+      "width": 854,
+      "height": 480,
+      "frames": 121,
+      "fps": 24
+    },
+    "NVIDIA Open-H3-Regenerate-2K-IC": {
+      "sha256": "06894146e211e5276eb95a70a98a7aeb1d4142a8735c7c7669d685a15c74624f",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    },
+    "MiniMax H3 2K API": {
+      "sha256": "c9c811b30e082dd892b0f6cfd8a0a5cce16c9ef7ec5609c958537fd383164be3",
+      "width": 2560,
+      "height": 1440,
+      "frames": 124,
+      "fps": 24
+    },
+    "TaoMate-RefVSR 1550-raw": {
+      "sha256": "cbf8e26dfa8726c3f73d2060bea1698c57da49c9ef25f5f827d69c0f41511a19",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    }
+  },
+  "C": {
+    "source": {
+      "sha256": "250cea282fed791f621aa764102ef28caaaba679df9371a21925b5b74d429396",
+      "width": 854,
+      "height": 480,
+      "frames": 121,
+      "fps": 24
+    },
+    "NVIDIA Open-H3-Regenerate-2K-IC": {
+      "sha256": "02983aa2493f698e909d8fde3f5b971b0e04dc8b6176436797a1d23df90c2034",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    },
+    "MiniMax H3 2K API": {
+      "sha256": "d32c7f3cb17bb713384e49f07ef9f5a1aa3edf3f38ed763c19325ad9cdf6e3bd",
+      "width": 2560,
+      "height": 1440,
+      "frames": 124,
+      "fps": 24
+    },
+    "TaoMate-RefVSR 1550-raw": {
+      "sha256": "04647239d2bb1780411967762afea5494f87d0cd6dba7899fc00dad888995e0b",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    }
+  },
+  "D": {
+    "source": {
+      "sha256": "2730e8e3c2e2f9df6f65cfc0e30dcca2ae5605488a117ec4fdc96d5e132dab9c",
+      "width": 854,
+      "height": 480,
+      "frames": 121,
+      "fps": 24
+    },
+    "NVIDIA Open-H3-Regenerate-2K-IC": {
+      "sha256": "055d35896a4d3d90dbf69819dc9b8cbe6d5e93c67219cdc128ebed79beee11ff",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    },
+    "MiniMax H3 2K API": {
+      "sha256": "85af15252f5d75e3d90276cb7b35276e12d580527858c2d6206d079dbe51c6b1",
+      "width": 2560,
+      "height": 1440,
+      "frames": 124,
+      "fps": 24
+    },
+    "TaoMate-RefVSR 1550-raw": {
+      "sha256": "3cd81555f0a91149562743f30fd7c0db264c6fb63afbb0b8b3e1a4f8dd270674",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    }
+  },
+  "E": {
+    "source": {
+      "sha256": "132617afa0bcfc1713720f227c214a10319b0a1d200374854e41068f61dc567b",
+      "width": 854,
+      "height": 480,
+      "frames": 121,
+      "fps": 24
+    },
+    "NVIDIA Open-H3-Regenerate-2K-IC": {
+      "sha256": "6ee8116de1d164d497ec71bebd2f56fdbe67f31b11716831e0cc49fd7891da7c",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    },
+    "MiniMax H3 2K API": {
+      "sha256": "4f99fba672de58907debb986337efd9a270bfde0f275aec5beb94155d6aa7940",
+      "width": 2560,
+      "height": 1440,
+      "frames": 124,
+      "fps": 24
+    },
+    "TaoMate-RefVSR 1550-raw": {
+      "sha256": "c637e2a4f867845559d2000245bfa517776c49ef09b91a7b78ccc82574448ed2",
+      "width": 2560,
+      "height": 1440,
+      "frames": 121,
+      "fps": 24
+    }
+  }
+}
