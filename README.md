@@ -15,6 +15,7 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 [![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Interactive%20Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 [![Model Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Weights-yellow)](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR)
 [![Online Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Online%20Demo-HF%20Space-2ea043)](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)
+[![ComfyUI](https://img.shields.io/badge/ComfyUI-Single_GPU-187968)](#comfyui)
 [![Baseline Comparisons](https://img.shields.io/badge/Comparisons-vs%20NVlabs%20%26%20MiniMax-153c30)](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons)
 [![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
 
@@ -79,7 +80,7 @@ pip install -U pip
 pip install -e .
 ```
 
-The default launch uses one node with **8 GPUs** (`--tp 4 --ulysses 2`). `--tp` controls tensor parallelism and `--ulysses` controls sequence parallelism; set their product to match your available GPU count (e.g., `--tp 2 --ulysses 2` for 4 GPUs or `--tp 1 --ulysses 1` for a single high-memory GPU). Memory usage depends on the complete clip's duration, resolution, and reference images.
+The CLI defaults to **8 GPUs** (`--tp 4 --ulysses 2`). For a single GPU, add `--low-vram` to either example below. This selects `--tp 1 --ulysses 1` and streams model blocks from host memory. For resident weights, set tensor parallelism (`--tp`) and sequence parallelism (`--ulysses`) explicitly so their product matches the GPU count. The [ComfyUI node](#comfyui) always uses one GPU.
 
 ## Model Weights
 
@@ -103,6 +104,62 @@ hf download TaoLiveAIGC/TaoMate-RefVSR \
 ```
 
 The adapter and upsampler are released as a matched pair and retain their original FP32 tensors. Hugging Face provides the adapter as one complete file. The generator uses **RAW, not EMA**, weights with LoRA rank/alpha 128. The base model is not bundled. No training code, optimizer state, or datasets are included.
+
+## ComfyUI
+
+[Download the visual workflow](workflows/taomate_refvsr.json) · [API prompt](workflows/taomate_refvsr_api.json)
+
+The repository doubles as a ComfyUI custom node. The example connects **Load Video** and two **Load Image** nodes to **TaoMate-RefVSR**, followed by **Save Video**. It uses ComfyUI's built-in `VIDEO` and `IMAGE` types. No additional node packs are required.
+
+### Install
+
+1. Use a recent ComfyUI on Linux with an NVIDIA GPU. Start from the ComfyUI directory. Place this complete checkout in `custom_nodes/TaoMate-RefVSR` or link an existing checkout there.
+2. Install the inference dependencies in a separate environment to keep the pinned Transformers and Diffusers versions independent of other custom nodes. Use a CUDA-enabled PyTorch build supported by your card. Install FFmpeg and FFprobe on your path.
+
+```bash
+# From the ComfyUI root, with the ComfyUI Python environment active
+python3 -m venv .venv-taomate
+.venv-taomate/bin/python -m pip install -U pip
+.venv-taomate/bin/python -m pip install -e ./custom_nodes/TaoMate-RefVSR
+export TAOMATE_PYTHON="$PWD/.venv-taomate/bin/python"
+```
+
+3. Download the [model weights](#model-weights) under `ComfyUI/models/` in place of `weights/`. Reuse existing folders by setting the two variables shown below. The H3 path must contain the original `Ref2VA/` directory, including the model-provided VAE code. Use the pinned upstream revision. The runner uses the original adapter and upsampler together and cannot load a converted single-file ComfyUI diffusion checkpoint.
+
+```bash
+# Defaults. Change these paths to reuse local weights.
+export TAOMATE_MODEL_ROOT="$PWD/models/MiniMax-H3"
+export TAOMATE_WEIGHTS="$PWD/models/TaoMate-RefVSR"
+python main.py --disable-cuda-malloc --disable-dynamic-vram
+```
+
+Set the variables in the shell or launcher that starts ComfyUI. If both environments already use compatible packages, omit `TAOMATE_PYTHON` to run the worker with the ComfyUI interpreter. The flags above reproduce the tested allocator configuration. Allow local GPU memory to be released before starting another large job.
+
+### Restore a clip
+
+1. Open `workflows/taomate_refvsr.json` in ComfyUI. Choose a source video and your stills. For the API example, place `input.mp4`, `ref1.png`, and `ref2.png` in the input directory or change the filenames, then send the JSON as the `prompt` field to `POST /prompt`.
+2. Connect zero to four individual images in order, starting at `reference_1`. They can have different sizes. Disconnect unused inputs and describe the role of each `<Picture N>` in the prompt. Optionally connect a matching opening frame to `hd_reference`. The same image may feed both sockets if appropriate.
+3. Use `scale=3` and `size=2560x1440` for an 854×480 landscape input. Use `scale=2` for 1280×720. For portrait clips swap the width and height. Clear `size` for the scaled input dimensions. This field controls a center crop on the padded canvas.
+4. Choose **balanced** and click **Run**. The example uses two Euler steps, sigma 0.5 and a fixed seed of 42. The node reports stage progress in ComfyUI. The console shows timing and peak CUDA memory. Save Video writes the result under `output/video/`. The runner outputs 24 fps and preserves source audio when present.
+
+| Profile | CLI equivalent | How it uses memory |
+| --- | --- | --- |
+| **balanced** (node default) | `--low-vram` | Streams Qwen and DiT blocks from CPU to GPU. Splits token-wise projections, rotary embeddings and feed-forward layers into smaller batches. |
+| **standard** | `--tp 1 --ulysses 1` | Keeps the active model's weights on the GPU. Requires a high-memory card. |
+
+Both profiles use native BF16 projections, the same LoRA, the same paired upsampler and full-sequence attention at every step. The node launches a local inference process for each uncached run and returns the compressed video. Model loading is included in the run time. Use local SSD storage and allow room for memory-mapped weights, decoded frames and CPU video assembly. Longer clips and larger frames still increase attention cost, RAM, scratch space and VRAM. There is no fixed memory ceiling or automatic time-window fallback.
+
+### Single-GPU measurements
+
+Tested with ComfyUI 0.49.0 (frontend 1.61.21), Linux, Python 3.12 and PyTorch 2.11.0+cu130. Each silent 854×480 clip used 121 frames at 24 fps, two or three ordered 4K images, the first image as an HD prefix, 3× scaling, a 2560×1440 center crop, two steps, sigma 0.5 and seed 42. All runs used the [public pair](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/tree/06dffdc041ee5db9aa867caa725a4ac5a6c92b70). Each job used one GPU. Device peaks include ComfyUI and CUDA overhead, sampled via `nvidia-smi` every 150 ms. Times include the worker startup, inference and Save Video.
+
+| Profile | One GPU | Clip | Sampled device peak | Elapsed |
+| --- | --- | --- | ---: | ---: |
+| standard | NVIDIA H20 | Tea tin | 93.46 GiB | 20 min 03 s |
+| balanced | NVIDIA H20 | Tea tin | 20.02 GiB | 20 min 10 s |
+| balanced | RTX PRO 5000 Blackwell 72 GB | Embroidery, felt, watch, ink bottles | 19.62–20.15 GiB | 10 min 02 s – 10 min 22 s |
+
+The RTX runs used a PyTorch allocator limit of 22.05 GiB on a 72 GB GPU. Physical 24 GB and 48 GB cards have not been tested. The inference worker reached about 77 GiB of host RSS, including file-backed mappings. We recommend 96 GiB or more system RAM and a local SSD. The minimum system memory requirement has yet to be measured. Wall times vary with hardware, shared system load and filesystem caching. A single run per condition cannot establish a general speed difference.
 
 ## Inference
 
@@ -146,6 +203,7 @@ python infer.py \
 | `--sigma` | `0.5` | Initial noise strength |
 | `--seed` | `42` | Noise seed |
 | `--tp`, `--ulysses` | `4`, `2` | Single-node parallel topology (`tp × ulysses` = GPU count) |
+| `--low-vram` | off | CPU-backed single-GPU inference. Sets both parallel sizes to 1 and rejects conflicting values |
 | `--work-dir` | System temporary directory | Location for decoded frames and intermediate media |
 
 The video is sampled at **24 fps** over its full duration. The final output retains that duration to the nearest 24-fps frame and preserves the source audio content (AAC re-encoded). Inputs without audio remain silent. Output paths must be new files.
@@ -180,7 +238,8 @@ Produce natural, temporally consistent detail without exaggerated sharpening.
 - [x] Interactive project page & 2K restoration gallery
 - [x] Full-clip inference code & paired weights on Hugging Face
 - [x] 4-way baseline comparisons (vs. NVlabs Open-H3 IC & MiniMax H3 Official)
-- [ ] Single-GPU / low-VRAM offload support & multi-GPU memory benchmarks
+- [x] Single-GPU inference with CPU offload and a ComfyUI workflow
+- [ ] Multi-GPU memory benchmarks
 - [ ] Technical report on arXiv
 
 ## Tests
@@ -189,7 +248,7 @@ Produce natural, temporally consistent detail without exaggerated sharpening.
 python -m unittest discover -s tests -v
 ```
 
-CPU tests check full-clip forward counts, reference/audio immutability, prefix time alignment, and media duration/padding. They do not measure restoration quality or replace a CUDA end-to-end run.
+CPU tests check the node and workflow, worker cancellation, loader and offload behavior, full-clip forward counts, reference/audio immutability, prefix time alignment, and media duration/padding. They do not measure restoration quality or replace a CUDA end-to-end run.
 
 End-to-end smoke tests passed on **8× RTX PRO 5000 72 GB** with the documented dependency versions: a 1-second clip without references and a 6-second clip with reference-image and HD-prefix conditioning, at 2× scale (256×256 output). The outputs retained 24/144 frames and audio, passed full decoding, and used exactly two full-clip forwards each. These are execution checks, not a 2K quality benchmark.
 
