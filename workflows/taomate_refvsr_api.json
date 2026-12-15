@@ -1,0 +1,17 @@
+{
+  "1": {"class_type": "LoadVideo", "inputs": {"file": "input.mp4"}},
+  "2": {"class_type": "LoadImage", "inputs": {"image": "ref1.png"}},
+  "3": {"class_type": "LoadImage", "inputs": {"image": "ref2.png"}},
+  "4": {
+    "class_type": "TaoMateRefVSR",
+    "inputs": {
+      "video": ["1", 0], "reference_1": ["2", 0], "reference_2": ["3", 0],
+      "prompt": "Restore the details of the subject using <Picture 1> for its overall appearance and <Picture 2> for close-up detail. Preserve the framing, lighting and motion of the source video.",
+      "scale": 3, "size": "2560x1440", "steps": 2, "sigma": 0.5, "seed": 42, "profile": "standard"
+    }
+  },
+  "5": {
+    "class_type": "SaveVideo",
+    "inputs": {"video": ["4", 0], "filename_prefix": "video/TaoMate-RefVSR", "format": "mp4", "format.codec": "auto"}
+  }
+}
