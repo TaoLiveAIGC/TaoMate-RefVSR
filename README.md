@@ -16,14 +16,20 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 [![Model Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Weights-yellow)](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR)
 [![Online Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Online%20Demo-HF%20Space-2ea043)](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-Single_GPU-187968)](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui)
-[![Baseline Comparisons](https://img.shields.io/badge/Comparisons-vs%20NVlabs%20%26%20MiniMax-153c30)](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons)
+[![Baseline Comparisons](https://img.shields.io/badge/Comparisons-NVIDIA%20IC%20vs%20MiniMax%20vs%201550-153c30)](https://taoliveaigc.github.io/TaoMate-RefVSR/#compare-1550)
 [![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
 
-[![Drag to inspect the same tea box at one second. The 480p source is on the left and the public 1550-raw result is on the right.](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/comparison.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/)
+**Which upscale keeps the watch engraving intact?** At 4.5 seconds, both **RefVSR 1550-raw** and the **MiniMax H3 2K API** preserve `T-08 / 036`. The **NVIDIA Open-H3 IC** result reads like `035`, as does the blurry draft. The reference photo shows `036`. The same three workflows also differ on the tea label, embroidery, felt and ink bottles.
 
-[**Drag to compare three frames**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/) · [**Try your own clip online**](https://huggingface.co/spaces/hugging-apps/taomate-refvsr) · [**Get the ComfyUI example**](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip)
+[![The same five 480p clips compared with NVIDIA Open-H3 IC, the MiniMax H3 2K API and the public RefVSR 1550-raw release.](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/compare-1550/comparison-1550.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/#compare-1550)
 
-This example uses two photos, a matching opening frame and a prompt with the printed text. [See what happens without the label text or opening frame.](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/#test)
+[**Watch all five comparisons**](https://taoliveaigc.github.io/TaoMate-RefVSR/#compare-1550) · [Full-size image](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/compare-1550/comparison-1550.jpg) · [How we ran each method](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/demo/examples/compare-1550)
+
+On these shots, RefVSR makes the small print and embroidery easier to distinguish than Open-H3 IC. It often comes close to the official API. The cuff stitching stands out more in our result, while the API resolves finer felt fibers. We supplied reference photos to RefVSR and MiniMax. The NVIDIA run used the video and prompt alone. Prompts, preprocessing and encoding differ.
+
+[**Inspect the tea label frame by frame**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/) · [**Try your own clip online**](https://huggingface.co/spaces/hugging-apps/taomate-refvsr) · [**Get the ComfyUI example**](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip)
+
+The tea example includes two reference photos, an HD opening frame and a prompt with the printed text. [Test zero versus two photos without the label text or opening frame.](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/#test)
 
 </div>
 
@@ -72,6 +78,10 @@ A learned 3D latent upsampler restores spatial resolution directly in latent spa
 The public runner processes the **entire input clip in each denoising step**. It does not split generation into three-second windows, carry generated frames between windows, or truncate the input to a fixed duration. Native VAE alignment padding is removed from the final video. Longer clips require more GPU memory; there is no automatic windowed fallback.
 
 ## Baseline Comparisons
+
+[**Public 1550-raw comparison**](https://taoliveaigc.github.io/TaoMate-RefVSR/#compare-1550) · [Five-scene video](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/compare-1550/comparison-1550.mp4) · [Methods and limitations](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/demo/examples/compare-1550)
+
+### Earlier experimental comparison · step2900_raw
 
 Starting from the exact same 480p source clips, we compare TaoMate-RefVSR against the open-source reference-free baseline (**NVlabs Open-H3-Regenerate-2K-IC**) and the closed commercial service (**MiniMax H3 Official 2K Regeneration**):
 
