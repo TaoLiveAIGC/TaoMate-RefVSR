@@ -99,6 +99,7 @@ hf download MiniMaxAI/MiniMax-H3 \
 
 # Download our adapter, paired upsampler, and configuration from Hugging Face.
 hf download TaoLiveAIGC/TaoMate-RefVSR \
+  --revision 06dffdc041ee5db9aa867caa725a4ac5a6c92b70 \
   --include adapter.safetensors upsampler.safetensors config.json \
   --local-dir weights/TaoMate-RefVSR
 ```
@@ -108,6 +109,8 @@ The adapter and upsampler are released as a matched pair and retain their origin
 ## ComfyUI
 
 [Download the visual workflow](workflows/taomate_refvsr.json) · [API prompt](workflows/taomate_refvsr_api.json)
+
+**Already have the public weights?** Reuse the same adapter and upsampler. Both files have the safetensors metadata tag `release=1550-raw`. The ComfyUI integration and both memory profiles use this existing release.
 
 The repository doubles as a ComfyUI custom node. The example connects **Load Video** and two **Load Image** nodes to **TaoMate-RefVSR**, followed by **Save Video**. It uses ComfyUI's built-in `VIDEO` and `IMAGE` types. No additional node packs are required.
 
