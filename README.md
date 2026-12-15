@@ -9,7 +9,7 @@
 
 **Email** · [lyon.lxy@taobao.com](mailto:lyon.lxy@taobao.com) · [xuzeran.xzr@taobao.com](mailto:xuzeran.xzr@taobao.com) · [meiguang.jmg@taobao.com](mailto:meiguang.jmg@taobao.com)
 
-**Draft cheaply at 480p, pick the best take, and upscale directly to 2K in two steps.**<br>
+**Got the motion right but the label is blurry?** Keep your favorite 480p take and use reference photos to guide a two-step upscale to 2K.<br>
 Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC) (Taobao & Tmall Group).
 
 [![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Interactive%20Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
@@ -19,13 +19,17 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 [![Baseline Comparisons](https://img.shields.io/badge/Comparisons-vs%20NVlabs%20%26%20MiniMax-153c30)](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons)
 [![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
 
-[![TaoMate-RefVSR overview](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/teaser/teaser-research-desktop.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
+[![Drag to inspect the same tea box at one second. The 480p source is on the left and the public 1550-raw result is on the right.](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/comparison.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/)
+
+[**Drag to compare three frames**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/) · [**Try your own clip online**](https://huggingface.co/spaces/hugging-apps/taomate-refvsr) · [**Get the ComfyUI example**](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip)
+
+This example uses two photos, a matching opening frame and a prompt with the printed text. [See what happens without the label text or opening frame.](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/#test)
 
 </div>
 
 ## News
 
-- **December 15, 2026:** [**Run the tea box example with the public 1550-raw release**](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/Tea-1550-ComfyUI.zip). The 18 MB ZIP includes the 480p source, front and side views, a prompt with the label text, and both ComfyUI workflows. [Compare the same frame at 1 second](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/examples/tea-1550/comparison.jpg).
+- **December 15, 2026** · [**Does the reference photo matter?**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/#test) Compare zero and two photos on the same 480p clip using public 1550-raw weights. [Run the controlled test](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/demo/examples/tea-1550/REPRODUCE.md) with the CLI or download the matching workflows.
 
 - **December 15, 2026:** The [**ComfyUI node and workflow**](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) are available on the dedicated `comfyui` branch. Run on one NVIDIA GPU using the existing `1550-raw` weights.
 
@@ -45,13 +49,21 @@ Want to test TaoMate-RefVSR without downloading weights or setting up multi-GPU 
 
 The ZIP contains no weights. Reuse a matching original H3 Ref2VA directory and add the [RefVSR weights and config](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/tree/main) (3.86 GB). A fresh base download adds about 144 GB. The browser demo previews up to 3 seconds at 2×, while the local tea example uses 3×.
 
-[Install the node](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Download the workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the API example](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr_api.json)
+[Install the node](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Comfy Registry listing](https://registry.comfy.org/nodes/taomate-refvsr) · [Download the workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the API example](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr_api.json)
 
 Install the `comfyui` branch under `custom_nodes`, follow the setup guide, then restart ComfyUI and drag the workflow onto the canvas. Connect a video and up to four reference images. The default **balanced** profile uses the existing MiniMax-H3 Ref2VA base, TaoMate adapter and paired upsampler.
 
 In a [Linux test](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#single-gpu-measurements), a single GPU processed 121 frames from 854 × 480 to 2560 × 1440 in about 10 minutes. Peak device usage was 19.20 GiB and peak host RSS was 50.23 GiB. Longer clips need more memory. Windows support is experimental.
 
+### Check your first run
+
+For the 18 MB tea example, expect a silent 2560 × 1440 clip with 121 frames at 24 fps. Compare your result with [our full-speed crops](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/). At 1 second, inspect the batch code. At 2.5 seconds, check the English lettering on the turning edge. At 4.5 seconds, compare the temperature to the side photo. A sharp character can still be wrong.
+
+Next, swap in your own short clip and matching views. Update the prompt and crop size. Disconnect `hd_reference` if the photo does not match the first frame. If a letter flickers or setup fails, [tell us which frame or step went wrong](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/issues/new?template=refvsr-reproduction.md). A short description is enough.
+
 ## Overview
+
+[![TaoMate-RefVSR overview](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/demo/teaser/teaser-research-desktop.jpg)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 
 TaoMate-RefVSR uses optional reference images to guide **two-step video super-resolution directly to 2K**. Instead of paying for repeated high-resolution video generations during prompt/motion iteration, creators can draft at low resolution (e.g., 480p), select the best clip, and recover fine product lettering, serial numbers, logos, and material textures from their original high-resolution reference photos in **2 Euler steps**.
 
