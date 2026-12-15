@@ -15,6 +15,7 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 [![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Interactive%20Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 [![Model Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Weights-yellow)](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR)
 [![Online Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Online%20Demo-HF%20Space-2ea043)](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)
+[![ComfyUI](https://img.shields.io/badge/ComfyUI-Single_GPU-187968)](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui)
 [![Baseline Comparisons](https://img.shields.io/badge/Comparisons-vs%20NVlabs%20%26%20MiniMax-153c30)](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons)
 [![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
 
@@ -23,6 +24,8 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 </div>
 
 ## News
+
+- **December 15, 2026:** The [**ComfyUI node and workflow**](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) are available on the dedicated `comfyui` branch. Run on one NVIDIA GPU using the existing `1550-raw` weights.
 
 - **December 15, 2026:** Added **4-way interactive baseline comparisons** against [NVlabs Open-H3-Regenerate-2K-IC](https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K-IC) and [MiniMax H3 Official 2K](https://platform.minimax.cn/docs/api-reference/video-generation-v2-regeneration) on the [project page](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons), and linked the live single-GPU [Hugging Face Space demo](https://huggingface.co/spaces/hugging-apps/taomate-refvsr) (hosted by `hugging-apps`).
 - **December 10, 2026:** Released full-clip inference code and the **TaoMate-RefVSR adapter + paired latent upsampler** on [Hugging Face](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR).
@@ -33,6 +36,14 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 Want to test TaoMate-RefVSR without downloading weights or setting up multi-GPU hardware? Try the live single-GPU Gradio demo hosted on Hugging Face Spaces:
 
 👉 **[Launch TaoMate-RefVSR on Hugging Face Spaces](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)** *(community/HF-hosted ZeroGPU demo running our native `h3vsr` inference code)*.
+
+## Run locally in ComfyUI
+
+[Install the node](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Download the workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the API example](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr_api.json)
+
+Install the `comfyui` branch under `custom_nodes`, follow the setup guide, then restart ComfyUI and drag the workflow onto the canvas. Connect a video and up to four reference images. The default **balanced** profile uses the existing MiniMax-H3 Ref2VA base, TaoMate adapter and paired upsampler.
+
+In a [Linux test](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#single-gpu-measurements), one RTX PRO 5000 Blackwell 72 GB processed 121 frames from 854 × 480 to 2560 × 1440 in about 10 minutes. Peak device usage was 19.20 GiB and peak host RSS was 50.23 GiB. Longer clips need more memory. Windows support is experimental.
 
 ## Overview
 
@@ -180,7 +191,8 @@ Produce natural, temporally consistent detail without exaggerated sharpening.
 - [x] Interactive project page & 2K restoration gallery
 - [x] Full-clip inference code & paired weights on Hugging Face
 - [x] 4-way baseline comparisons (vs. NVlabs Open-H3 IC & MiniMax H3 Official)
-- [ ] Single-GPU / low-VRAM offload support & multi-GPU memory benchmarks
+- [x] [Single-GPU inference with CPU offload and a ComfyUI workflow](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui)
+- [ ] Multi-GPU memory benchmarks
 - [ ] Technical report on arXiv
 
 ## Tests
