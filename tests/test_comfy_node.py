@@ -33,8 +33,11 @@ class NodeTests(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         mm = SimpleNamespace(get_torch_device=lambda: torch.device("cpu"),
                              throw_exception_if_processing_interrupted=lambda: None)
+        self.progress_bar = Mock()
+        utils = SimpleNamespace(ProgressBar=self.progress_bar)
         modules = {
-            "comfy": SimpleNamespace(model_management=mm),
+            "comfy": SimpleNamespace(model_management=mm, utils=utils),
+            "comfy.utils": utils,
             "comfy.model_management": mm,
             "comfy_api.latest": SimpleNamespace(InputImpl=SimpleNamespace(VideoFromFile=Video)),
             "folder_paths": SimpleNamespace(models_dir=self.root, get_temp_directory=lambda: str(self.root)),
@@ -65,7 +68,8 @@ class NodeTests(unittest.TestCase):
         self.assertIn(self.params["profile"], schema["required"]["profile"][0])
 
     def test_full_clip_ordered_refs_and_hd(self):
-        def run(command, directory, env, check_interrupt):
+        def run(command, directory, env, check_interrupt, steps):
+            self.assertEqual(steps, 2)
             self.assertEqual(command[0], "/venv/bin/python")
             self.assertIn("--nproc-per-node=1", command)
             for key, value in {"--input": self.source, "--tp": 1, "--ulysses": 1,
@@ -108,13 +112,31 @@ class NodeTests(unittest.TestCase):
             self.assertEqual(node._worker_env(torch.device("cuda:1"))["CUDA_VISIBLE_DEVICES"], "7")
             self.assertEqual(os.environ["CUDA_VISIBLE_DEVICES"], "3,7")
 
+    def test_worker_progress_tracks_only_ordered_milestones(self):
+        for steps in (1, 2):
+            with self.subTest(steps=steps):
+                self.progress_bar.reset_mock()
+                lines = ["Preparing source video and audio", "Encoding video, text and ordered references",
+                         "Input frames: 121", "Loading the text encoder and encoding the prompt",
+                         "Upscaling the full video latent", "Loading the H3 backbone and RAW adapter",
+                         "[rank 0] DiT and adapter loading: 13.00s",
+                         *(f"Full clip: Euler step {i}/{steps}" for i in range(1, steps + 1)),
+                         "Decoding the full sequence", "Preparing source video and audio", "Saved output.mp4"]
+                log = "\n".join(lines)
+                with patch("builtins.print"):
+                    node._run([sys.executable, "-c", f"print({log!r})"],
+                              self.root, os.environ.copy(), lambda: None, steps)
+                self.progress_bar.assert_called_once_with(8 + steps)
+                updates = self.progress_bar.return_value.update_absolute.call_args_list
+                self.assertEqual([call.args[0] for call in updates], list(range(1, 9 + steps)))
+
     @unittest.skipUnless(os.name == "posix", "The CLI uses Linux and a CUDA worker")
     def test_worker_failure_and_cancellation_propagate(self):
         with self.assertRaisesRegex(RuntimeError, "exited with code 7"):
-            node._run([sys.executable, "-c", "raise SystemExit(7)"], self.root, os.environ.copy(), lambda: None)
+            node._run([sys.executable, "-c", "raise SystemExit(7)"], self.root, os.environ.copy(), lambda: None, 2)
         with self.assertRaises(KeyboardInterrupt):
             node._run([sys.executable, "-c", "import time; time.sleep(10)"],
-                      self.root, os.environ.copy(), Mock(side_effect=KeyboardInterrupt))
+                      self.root, os.environ.copy(), Mock(side_effect=KeyboardInterrupt), 2)
 
 
 if __name__ == "__main__":
