@@ -40,15 +40,19 @@ def _save_image(image, path):
 
 def _worker_env(device, profile):
     env = os.environ.copy()
+    # This worker owns one GPU and must never join the host's process group.
+    for key in ("RANK", "LOCAL_RANK", "GROUP_RANK", "ROLE_RANK", "WORLD_SIZE",
+                "LOCAL_WORLD_SIZE", "ROLE_WORLD_SIZE", "MASTER_ADDR", "MASTER_PORT"):
+        env.pop(key, None)
     # Pick the same physical device even with a reordered CUDA_VISIBLE_DEVICES.
+    index = 0
     if device.type == "cuda":
         index = device.index if device.index is not None else torch.cuda.current_device()
-        visible = env.get("CUDA_VISIBLE_DEVICES")
-        env["CUDA_VISIBLE_DEVICES"] = visible.split(",")[index].strip() if visible else str(index)
-    # torchrun starts here, so mirror the CLI allocator default before CUDA init.
+    visible = env.get("CUDA_VISIBLE_DEVICES")
+    env["CUDA_VISIBLE_DEVICES"] = visible.split(",")[index].strip() if visible is not None else str(index)
     if profile == "balanced" and "PYTORCH_CUDA_ALLOC_CONF" not in env:
         env.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
-    env["PYTHONUNBUFFERED"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     return env
 
 
@@ -76,13 +80,38 @@ def _stage_progress(steps):
     return update
 
 
+def _stop_worker(process):
+    """Stop this worker and its FFmpeg children before removing their files."""
+    if sys.platform == "win32":
+        taskkill = os.path.join(os.environ["SystemRoot"], "System32", "taskkill.exe")
+        try:
+            subprocess.run([taskkill, "/PID", str(process.pid), "/T", "/F"], timeout=15,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           creationflags=subprocess.CREATE_NO_WINDOW)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        if process.poll() is None:
+            process.kill()
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    process.wait()
+
+
 def _run(command, directory, env, check_interrupt, steps):
     # Use a file instead of blocking on a pipe while the model is loading.
     log = directory / "worker.log"
     tail = deque(maxlen=24)
     update = _stage_progress(steps)
     with log.open("wb") as output, log.open(encoding="utf-8", errors="replace") as reader:
-        process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True,
+        windows = sys.platform == "win32"
+        process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=not windows,
+                                   creationflags=subprocess.CREATE_NO_WINDOW if windows else 0,
                                    stdout=output, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         try:
             while True:
@@ -100,15 +129,7 @@ def _run(command, directory, env, check_interrupt, steps):
                     pass
         finally:
             if process.poll() is None:
-                # torchrun handles SIGTERM and tears down its rank and FFmpeg.
-                try:
-                    os.killpg(process.pid, signal.SIGTERM)
-                    process.wait(timeout=40)
-                except subprocess.TimeoutExpired:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
+                _stop_worker(process)
     if process.returncode:
         raise RuntimeError(f"TaoMate-RefVSR exited with code {process.returncode}. "
                            "See the ComfyUI console for the full error.\n" + "".join(tail))
@@ -164,7 +185,7 @@ class TaoMateRefVSR:
             output = directory / "restored.mp4"
             text = directory / "prompt.txt"
             text.write_text(prompt.strip(), encoding="utf-8")
-            command = [python, "-m", "torch.distributed.run", "--standalone", "--nproc-per-node=1",
+            command = [python, "-X", "utf8", "-u",
                        str(ROOT / "infer.py"), "--tp", "1", "--ulysses", "1",
                        "--model-root", str(base), "--weights", str(weights), "--work-dir", tmp,
                        "--input", str(source), "--output", str(output), "--prompt-file", str(text),

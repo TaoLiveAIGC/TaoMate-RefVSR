@@ -75,7 +75,8 @@ class NodeTests(unittest.TestCase):
 
                 def run(command, directory, env, check_interrupt, steps):
                     self.assertEqual(command.count("--low-vram"), int(profile == "balanced"))
-                    self.assertIn("--nproc-per-node=1", command)
+                    self.assertNotIn("torch.distributed.run", command)
+                    self.assertEqual(command[1:5], ["-X", "utf8", "-u", str(node.ROOT / "infer.py")])
                     self.assertEqual(command[command.index("--steps")+1], "2")
                     self.assertNotIn("--ref", command)
                     Path(command[command.index("--output")+1]).write_bytes(b"result")
@@ -87,7 +88,7 @@ class NodeTests(unittest.TestCase):
         def run(command, directory, env, check_interrupt, steps):
             self.assertEqual(steps, 2)
             self.assertEqual(command[0], "/venv/bin/python")
-            self.assertIn("--nproc-per-node=1", command)
+            self.assertNotIn("torch.distributed.run", command)
             for key, value in {"--input": self.source, "--tp": 1, "--ulysses": 1,
                                "--size": "2560x1440", "--steps": 2, "--seed": 42}.items():
                 self.assertEqual(command[command.index(key)+1], str(value))
