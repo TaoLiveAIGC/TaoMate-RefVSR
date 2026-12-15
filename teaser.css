@@ -82,13 +82,18 @@ body:has([data-hero-case="terracotta-handwash"][hidden]) .hero-shell::before { d
 .hero-foundation { margin: 8px 0 0; color: #625b55; font: 400 14px/1.6 var(--sans); }
 .hero-foundation strong { font-weight: 600; }
 #authors a, .author-emails a { color: #803b1d; text-decoration: underline; text-underline-offset: 2px; }
-.resource-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }
-.resource-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 43px; padding: 9px 15px; border: 1px solid #d5c1b2; border-radius: 24px; background: #fffaf6; color: #6b2e13; font: 600 14px/1.3 var(--sans); text-decoration: none; }
+.resource-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); container: resources / inline-size; gap: 9px; margin-top: 24px; }
+.resource-link { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 7px; min-height: 43px; padding: 9px 15px; border: 1px solid #d5c1b2; border-radius: 24px; background: #fffaf6; color: #6b2e13; font: 600 14px/1.3 var(--sans); text-align: center; text-decoration: none; }
 a.resource-link { background: #bb460d; border-color: #bb460d; color: white; }
 a.resource-link:hover { background: #943509; }
 a.resource-link:focus-visible { outline: 3px solid #bb460d; outline-offset: 3px; }
 .resource-link:disabled { opacity: 1; cursor: default; color: #62564e; }
 .resource-link span { font-weight: 400; font-size: 12px; }
+.resource-link.comfy-link { grid-column: 1 / -1; background: #187968; border-color: #187968; }
+.resource-link.comfy-link:hover { background: #105d50; }
+@container resources (max-width: 440px) {
+  .resource-link { flex-direction: column; flex-wrap: nowrap; padding: 7px 8px; }
+}
 .hero-art {
   position: relative;
   isolation: isolate;
@@ -211,6 +216,8 @@ a.resource-link:focus-visible { outline: 3px solid #bb460d; outline-offset: 3px;
   .gallery-grid .cardname { font-size: 14px; }
 }
 .footer-row { color: var(--ink); }
+.comfy-guide { display: flex; flex-wrap: wrap; column-gap: 10px; }
+.comfy-guide a { color: #105d50; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .usage-notice { margin: 0; padding: 18px 0 25px; border-top: 1px solid var(--rule); color: #625b55; font-size: 13px; line-height: 1.8; }
 
 #teaserLightbox {
