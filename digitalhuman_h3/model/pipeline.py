@@ -82,7 +82,7 @@ class MiniMaxH3NativePipeline:
             "decoder_tile_overlap": None,
         }
 
-    def load_transformer(self) -> MiniMaxH3DiT:
+    def load_transformer(self, *, stream_blocks: bool = False) -> MiniMaxH3DiT:
         """Materialize the DiT after prompt encoding when GPU memory is tight."""
 
         if self.transformer is None:
@@ -91,6 +91,7 @@ class MiniMaxH3NativePipeline:
                     self.device,
                     parallel_context=self.parallel_context,
                     load_time_w8a8_policy=self.transformer_load_w8a8_policy,
+                    stream_blocks=stream_blocks,
                 )
                 receipt = load_minimax_h3_dit_weights(
                     transformer, self.partition_root / "transformer"
@@ -100,13 +101,14 @@ class MiniMaxH3NativePipeline:
             self.dit_weight_receipt = receipt
         return self.transformer
 
-    def load_text_encoder(self) -> MiniMaxH3TextEncoder:
+    def load_text_encoder(self, *, stream_blocks: bool = False) -> MiniMaxH3TextEncoder:
         if self.text_encoder is None:
             with use_parallel_context(self.parallel_context):
                 self.text_encoder = MiniMaxH3TextEncoder.allocate(
                     self.partition_root / "text_encoder",
                     device=self.device,
                     context=self.parallel_context,
+                    stream_blocks=stream_blocks,
                 )
                 self.text_weight_receipt = load_minimax_h3_text_weights(
                     self.text_encoder, self.partition_root / "text_encoder"

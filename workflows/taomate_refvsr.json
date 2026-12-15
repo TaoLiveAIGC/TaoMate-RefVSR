@@ -47,7 +47,7 @@
       "properties": {"Node name for S&R": "TaoMateRefVSR"},
       "widgets_values": [
         "Restore the details of the subject using <Picture 1> for its overall appearance and <Picture 2> for close-up detail. Preserve the framing, lighting and motion of the source video.",
-        3, "2560x1440", 2, 0.5, 42, "fixed", "standard"
+        3, "2560x1440", 2, 0.5, 42, "fixed", "balanced"
       ],
       "color": "#204445", "bgcolor": "#192e34"
     },
@@ -60,11 +60,11 @@
       "widgets_values": ["video/TaoMate-RefVSR", "mp4", "auto"]
     },
     {
-      "id": 6, "type": "Note", "title": "Adapting this example",
-      "pos": [500, 770], "size": [460, 215], "flags": {}, "order": 5, "mode": 0,
+      "id": 6, "type": "Note", "title": "Start with your own video and images",
+      "pos": [500, 765], "size": [460, 275], "flags": {}, "order": 5, "mode": 0,
       "inputs": [], "outputs": [], "properties": {},
       "widgets_values": [
-        "Choose a video and up to four stills. Connect them in prompt order from reference_1. Disconnect any unused images and update the prompt. Only use hd_reference for a matching opening frame.\n\nThe example crops 854 × 480 at 3× to 2560 × 1440. Clear size for the native scaled dimensions. For a 720p source, try 2×.\n\nModels belong in ComfyUI/models/MiniMax-H3 and ComfyUI/models/TaoMate-RefVSR."
+        "Load your video and up to four stills in prompt order from reference_1. Disconnect unused images and edit the prompt. Only use hd_reference for a matching opening frame.\n\nBoth profiles use one GPU. Start with balanced to reduce VRAM use. Select standard on a high-memory GPU.\n\nThis example crops 854 × 480 at 3× to 2560 × 1440. Clear size for the native scaled dimensions. For 720p, try 2×.\n\nPlace MiniMax-H3 and TaoMate-RefVSR in ComfyUI/models/."
       ],
       "color": "#243450", "bgcolor": "#19273a"
     }

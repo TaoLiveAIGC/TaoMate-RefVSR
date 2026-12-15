@@ -79,7 +79,8 @@ def restore(args):
                 print("Encoding video, text and ordered references", flush=True)
                 print("Input frames:", media.frame_count, "HD prefix frames:", 5 if args.hd_reference else 0, flush=True)
             shared = encode_conditions(args.model_root, media, args.prompt, args.ref, args.hd_reference,
-                                       device=device, seed=args.seed, context=context, on_stage_end=report)
+                                       device=device, seed=args.seed, context=context,
+                                       on_stage_end=report, low_vram=args.low_vram)
             free_cached_memory()
             report("Qwen prompt encoding")
             geom = media.geometry
@@ -96,7 +97,7 @@ def restore(args):
             pipe = MiniMaxH3NativePipeline(model_root=args.model_root, variant="ref2va", device=device,
                                            parallel_context=context, rank=rank, world_size=world,
                                            defer_transformer=True, defer_text_encoder=True)
-            transformer = pipe.load_transformer()
+            transformer = pipe.load_transformer(stream_blocks=args.low_vram)
             weights.apply_generator(transformer)
             del weights
             report("DiT and adapter loading")
@@ -110,6 +111,9 @@ def restore(args):
             del pipe, transformer, clean, shared
             free_cached_memory()
             if rank == 0:
+                # The last step's report reset its high-water mark with the
+                # DiT still resident. Measure decoding after it is released.
+                torch.cuda.reset_peak_memory_stats(device)
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 print("Decoding the full sequence", flush=True)
             decode_output(args.model_root, result, media, args.output, device=device, context=context)

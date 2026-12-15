@@ -278,6 +278,8 @@ def _packed_sdpa(
         segments.append(output.squeeze(0))
     if not segments:
         raise ValueError("packed attention has no live segment")
+    if len(segments) == 1:
+        return segments[0].contiguous()
     return torch.cat(segments, dim=0)
 
 
@@ -378,6 +380,7 @@ class MiniMaxH3Attention(nn.Module):
         self.local_inner_dim = self.num_heads * self.head_dim
         self.softmax_scale = self.head_dim**-0.5
         self.layer_name: str | None = None
+        self.chunk_rows = 0
         self.ulysses_qkv_exchange = "packed"
         qkv_name = f"{module_prefix}.qkv_proj"
         qkv_w8a8 = qkv_name in load_time_w8a8_names
@@ -401,6 +404,28 @@ class MiniMaxH3Attention(nn.Module):
             context=context,
         )
 
+    def _project_qkv(self, value, rope_cache):
+        total = value.shape[0]
+        qkv = self.qkv_proj(value)
+        q, k, v = qkv.split(self.local_inner_dim, dim=-1)
+        q = q.view(total, self.num_heads, self.head_dim)
+        k = k.view(total, self.num_heads, self.head_dim)
+        v = v.view(total, self.num_heads, self.head_dim)
+        q = self.q_norm(q)
+        k = self.k_norm(k)
+        if rope_cache is not None:
+            q, k = apply_rope_qk(q, k, *rope_cache)
+        return q, k, v
+
+    def _chunked_qkv(self, value, rope_cache):
+        shape = (value.shape[0], self.num_heads, self.head_dim)
+        q, k, v = (value.new_empty(shape) for _ in range(3))
+        for start in range(0, len(value), self.chunk_rows):
+            rows = slice(start, start + self.chunk_rows)
+            local = None if rope_cache is None else (rope_cache[0], rope_cache[1][rows])
+            q[rows], k[rows], v[rows] = self._project_qkv(value[rows], local)
+        return q, k, v
+
     def forward(
         self,
         value: torch.Tensor,
@@ -412,15 +437,10 @@ class MiniMaxH3Attention(nn.Module):
         ulysses_active: bool,
     ) -> torch.Tensor:
         total = value.shape[0]
-        qkv = self.qkv_proj(value)
-        q, k, v = qkv.split(self.local_inner_dim, dim=-1)
-        q = q.view(total, self.num_heads, self.head_dim)
-        k = k.view(total, self.num_heads, self.head_dim)
-        v = v.view(total, self.num_heads, self.head_dim)
-        q = self.q_norm(q)
-        k = self.k_norm(k)
-        if rope_cache is not None:
-            q, k = apply_rope_qk(q, k, *rope_cache)
+        if self.chunk_rows and total > self.chunk_rows:
+            q, k, v = self._chunked_qkv(value, rope_cache)
+        else:
+            q, k, v = self._project_qkv(value, rope_cache)
         if ulysses_active:
             q, k, v = packed_qkv_sequence_to_heads(
                 q, k, v, context=self.parallel_context, exchange_policy=self.ulysses_qkv_exchange,
@@ -429,6 +449,7 @@ class MiniMaxH3Attention(nn.Module):
             q, k, v, cu_seqlens=cu_seqlens, cu_seqlens_host=cu_seqlens_host,
             max_seqlen=max_seqlen, scale=self.softmax_scale,
         )
+        del q, k, v
         if ulysses_active:
             output = heads_to_sequence(
                 output, context=self.parallel_context, num_heads=self.num_heads
@@ -447,6 +468,7 @@ class MiniMaxH3MLP(nn.Module):
     ) -> None:
         super().__init__()
         fc1_name = f"{module_prefix}.fc1"
+        self.chunk_rows = 0
         fc1_w8a8 = fc1_name in load_time_w8a8_names
         self.fc1 = MergedColumnParallelLinear(
             arch.hidden_size,
@@ -472,6 +494,12 @@ class MiniMaxH3MLP(nn.Module):
         return self.fc2(F.silu(gate) * up)
 
     def forward(self, value: torch.Tensor) -> torch.Tensor:
+        if self.chunk_rows and len(value) > self.chunk_rows:
+            output = torch.empty_like(value)
+            for start in range(0, len(value), self.chunk_rows):
+                rows = slice(start, start + self.chunk_rows)
+                output[rows] = self._forward_dense(value[rows])
+            return output
         return self._forward_dense(value)
 
 

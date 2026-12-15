@@ -65,7 +65,23 @@ class NodeTests(unittest.TestCase):
         values = [self.params[k] for k in schema["required"] if k != "video"]
         values.insert(6, "fixed")
         self.assertEqual(nodes[4]["widgets_values"], values)
-        self.assertIn(self.params["profile"], schema["required"]["profile"][0])
+        self.assertEqual(self.params["profile"], "balanced")
+        self.assertEqual(schema["required"]["profile"][1]["default"], self.params["profile"])
+
+    def test_profiles_select_single_gpu_runner(self):
+        for profile in ("balanced", "standard"):
+            with self.subTest(profile=profile):
+                self.params["profile"] = profile
+
+                def run(command, directory, env, check_interrupt, steps):
+                    self.assertEqual(command.count("--low-vram"), int(profile == "balanced"))
+                    self.assertIn("--nproc-per-node=1", command)
+                    self.assertEqual(command[command.index("--steps")+1], "2")
+                    self.assertNotIn("--ref", command)
+                    Path(command[command.index("--output")+1]).write_bytes(b"result")
+
+                with patch.object(node, "_run", run):
+                    node.TaoMateRefVSR().restore(Video(str(self.source)), **self.params)
 
     def test_full_clip_ordered_refs_and_hd(self):
         def run(command, directory, env, check_interrupt, steps):

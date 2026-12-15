@@ -9,6 +9,7 @@ import inspect
 import json
 import re
 import types
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping
@@ -23,6 +24,7 @@ from digitalhuman_h3.distributed import (
     RowParallelLinear,
     current_parallel_context,
 )
+from .offload import active_blocks, bind_weight
 
 
 SELECTED_LANGUAGE_LAYERS = 50
@@ -222,7 +224,7 @@ class _TextLayer(nn.Module):
 
 
 class _LanguageModel(nn.Module):
-    def __init__(self, config: Any, context: ParallelContext) -> None:
+    def __init__(self, config: Any, context: ParallelContext, stream_blocks: bool) -> None:
         super().__init__()
         self.embed_tokens = nn.Embedding(
             config.vocab_size,
@@ -230,10 +232,12 @@ class _LanguageModel(nn.Module):
             getattr(config, "pad_token_id", None),
             dtype=torch.bfloat16,
         )
-        self.layers = nn.ModuleList(
-            _TextLayer(config, index, context)
-            for index in range(SELECTED_LANGUAGE_LAYERS)
-        )
+        self.stream_blocks = stream_blocks
+        with torch.device("meta") if stream_blocks else nullcontext():
+            self.layers = nn.ModuleList(
+                _TextLayer(config, index, context)
+                for index in range(SELECTED_LANGUAGE_LAYERS)
+            )
         _, _, _, _, rotary = _transformers_qwen_symbols()
         self.rotary_emb = rotary(config=config)
 
@@ -263,7 +267,7 @@ class _LanguageModel(nn.Module):
     ) -> torch.Tensor:
         position_embeddings = self.rotary_emb(inputs_embeds, position_ids)
         hidden = inputs_embeds
-        for index, layer in enumerate(self.layers):
+        for index, layer in enumerate(active_blocks(self.layers, self.stream_blocks)):
             hidden = layer(hidden, position_embeddings=position_embeddings)
             if (
                 visual_mask is not None
@@ -277,17 +281,18 @@ class _LanguageModel(nn.Module):
 
 
 class _Backbone(nn.Module):
-    def __init__(self, config: Any, context: ParallelContext) -> None:
+    def __init__(self, config: Any, context: ParallelContext, stream_blocks: bool) -> None:
         super().__init__()
         _, _, vision_model, _, _ = _transformers_qwen_symbols()
-        self.language_model = _LanguageModel(config.text_config, context)
+        self.language_model = _LanguageModel(config.text_config, context, stream_blocks)
         self.visual = vision_model(config.vision_config)
 
 
 class MiniMaxH3TextEncoder(nn.Module):
     """Qwen3-VL multimodal backbone ending at unnormalized layer 50."""
 
-    def __init__(self, config: Any, *, context: ParallelContext | None = None) -> None:
+    def __init__(self, config: Any, *, context: ParallelContext | None = None,
+                 stream_blocks: bool = False) -> None:
         super().__init__()
         self.config = config
         self.parallel_context = context or current_parallel_context()
@@ -295,7 +300,7 @@ class MiniMaxH3TextEncoder(nn.Module):
             raise ValueError("MiniMax H3 Qwen3-VL hidden size must be 5120")
         if int(config.text_config.num_hidden_layers) < SELECTED_LANGUAGE_LAYERS:
             raise ValueError("Qwen3-VL checkpoint has fewer than 50 language layers")
-        self.model = _Backbone(config, self.parallel_context)
+        self.model = _Backbone(config, self.parallel_context, stream_blocks)
         self.image_token_id = int(config.image_token_id)
         self.video_token_id = int(config.video_token_id)
 
@@ -306,6 +311,7 @@ class MiniMaxH3TextEncoder(nn.Module):
         *,
         device: str | torch.device,
         context: ParallelContext | None = None,
+        stream_blocks: bool = False,
     ) -> "MiniMaxH3TextEncoder":
         root = Path(text_encoder_root).resolve(strict=True)
         config_type, _, _, _, _ = _transformers_qwen_symbols()
@@ -314,7 +320,7 @@ class MiniMaxH3TextEncoder(nn.Module):
         try:
             torch.set_default_dtype(torch.bfloat16)
             with torch.device(device):
-                return cls(config, context=context)
+                return cls(config, context=context, stream_blocks=stream_blocks)
         finally:
             torch.set_default_dtype(previous_dtype)
 
@@ -513,9 +519,7 @@ def load_minimax_h3_text_weights(
                             f"Qwen3-VL local tensor shape differs for {name}: "
                             f"{tuple(value.shape)} != {tuple(destination.shape)}"
                         )
-                    destination.copy_(
-                        value.to(device=destination.device, dtype=destination.dtype)
-                    )
+                    bind_weight(owner, leaf, destination, value)
     model.eval()
     return H3TextWeightReceipt(
         text_encoder_root=str(root),

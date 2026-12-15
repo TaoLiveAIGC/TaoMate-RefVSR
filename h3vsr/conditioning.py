@@ -101,9 +101,9 @@ def _hd_canvas(hd_reference, media):
     return np.pad(img, ((top, bottom), (left, right), (0, 0)), mode="edge")
 
 
-def _text(pipe, prompt, images):
+def _text(pipe, prompt, images, *, low_vram=False):
     """Encode the ordered image placeholders and user prompt with the H3 Qwen template."""
-    pipe.load_text_encoder()
+    pipe.load_text_encoder(stream_blocks=low_vram)
     try:
         tokenizer = pipe.tokenizer
         ids, tags = [], []
@@ -136,7 +136,7 @@ def _text(pipe, prompt, images):
 
 @torch.inference_mode()
 def encode_conditions(model_root, media, prompt, reference_images, hd_reference, *, device, seed=42,
-                      context=None, on_stage_end=None):
+                      context=None, on_stage_end=None, low_vram=False):
     """Return CPU conditions for the full-clip H3 denoiser on every rank."""
     device = torch.device(device)
     if device.type != "cuda":
@@ -197,7 +197,7 @@ def encode_conditions(model_root, media, prompt, reference_images, hd_reference,
         if rank == 0:
             print("Loading the text encoder and encoding the prompt", flush=True)
         pipe = _pipeline(model_root, device, context)
-        text_hidden, text_tags = _text(pipe, prompt, images)
+        text_hidden, text_tags = _text(pipe, prompt, images, low_vram=low_vram)
     return dict(lr_native=native, hd_anchor_rows=hd_rows, text_hidden=text_hidden,
                 text_tags=text_tags, ref_blocks=ref_blocks, audio_rows=audio,
                 condition_rows=torch.cat(rows) if rows else torch.empty((0, 96), dtype=torch.float32))

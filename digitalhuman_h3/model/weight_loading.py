@@ -20,6 +20,7 @@ from .dit import (
     MINIMAX_H3_FP32_PARAM_NAMES,
     MiniMaxH3DiT,
 )
+from .offload import bind_weight
 
 
 class H3NativeWeightError(RuntimeError):
@@ -151,6 +152,10 @@ def _local_tensor(
                 heads_per_group=1,
                 head_dim=model.arch.attention_head_dim,
             )
+        # On one GPU no sharding is needed. Avoid duplicating the full CPU
+        # projection via torch.cat, especially for the memory-mapped MLP.
+        if owner.tp_size == 1:
+            return value
         return (
             owner.full_weight_slice(value)
             if leaf == "weight"
@@ -223,7 +228,7 @@ def load_minimax_h3_dit_weights(
                     # Let copy_ perform the CPU-to-CUDA transfer directly.  An
                     # explicit value.to(cuda) creates a second full-size CUDA
                     # tensor while the destination parameter is already live.
-                    destination.copy_(value)
+                    bind_weight(owner, leaf, destination, value)
     pending_w8a8 = [
         name
         for name, module in model.named_modules()

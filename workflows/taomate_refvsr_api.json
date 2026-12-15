@@ -7,7 +7,7 @@
     "inputs": {
       "video": ["1", 0], "reference_1": ["2", 0], "reference_2": ["3", 0],
       "prompt": "Restore the details of the subject using <Picture 1> for its overall appearance and <Picture 2> for close-up detail. Preserve the framing, lighting and motion of the source video.",
-      "scale": 3, "size": "2560x1440", "steps": 2, "sigma": 0.5, "seed": 42, "profile": "standard"
+      "scale": 3, "size": "2560x1440", "steps": 2, "sigma": 0.5, "seed": 42, "profile": "balanced"
     }
   },
   "5": {

@@ -149,7 +149,13 @@ def load_bundled_video_vae(
     cls = getattr(module, "MiniMaxH3VideoVAE", None)
     if cls is None or not callable(getattr(cls, "from_pretrained", None)):
         raise H3ComponentError("bundled MiniMaxH3VideoVAE entry is invalid")
-    return cls.from_pretrained(str(root))
+    # The bundled loader strictly replaces every parameter from safetensors.
+    # Skip the decoder's two random initialization passes, keeping native
+    # construction of non-persistent buffers such as rotary frequencies.
+    from transformers.modeling_utils import no_init_weights
+
+    with no_init_weights():
+        return cls.from_pretrained(str(root))
 
 
 def load_bundled_audio_vae(component_root: str | Path) -> Any:
