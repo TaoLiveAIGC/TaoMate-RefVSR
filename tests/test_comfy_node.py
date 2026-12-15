@@ -1,0 +1,121 @@
+"""Exercise the ComfyUI bridge on CPU without a ComfyUI install or weights."""
+
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+from PIL import Image
+import torch
+
+import comfy_node as node
+
+
+class Video:
+    def __init__(self, source):
+        self.source = source
+
+    def get_stream_source(self):
+        return self.source
+
+    def get_active_trim_window(self):
+        return (0, 0)
+
+
+class NodeTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        mm = SimpleNamespace(get_torch_device=lambda: torch.device("cpu"),
+                             throw_exception_if_processing_interrupted=lambda: None)
+        modules = {
+            "comfy": SimpleNamespace(model_management=mm),
+            "comfy.model_management": mm,
+            "comfy_api.latest": SimpleNamespace(InputImpl=SimpleNamespace(VideoFromFile=Video)),
+            "folder_paths": SimpleNamespace(models_dir=self.root, get_temp_directory=lambda: str(self.root)),
+        }
+        mock_modules = patch.dict(sys.modules, modules)
+        mock_modules.start()
+        self.addCleanup(mock_modules.stop)
+        self.source = self.root / "original.mp4"
+        self.source.touch()
+        self.api = json.loads((node.ROOT / "workflows/taomate_refvsr_api.json").read_text(encoding="utf-8"))
+        self.params = {k: v for k, v in self.api["4"]["inputs"].items() if not isinstance(v, list)}
+
+    def test_ui_and_api_workflows_match(self):
+        ui = json.loads((node.ROOT / "workflows/taomate_refvsr.json").read_text(encoding="utf-8"))
+        nodes = {n["id"]: n for n in ui["nodes"]}
+        for link, src, out, dst, slot, kind in ui["links"]:
+            output = nodes[src]["outputs"][out]
+            target = nodes[dst]["inputs"][slot]
+            self.assertIn(link, output["links"])
+            self.assertEqual(target["link"], link)
+            self.assertEqual(output["type"], kind)
+            self.assertEqual(target["type"], kind)
+            self.assertEqual(self.api[str(dst)]["inputs"][target["name"]], [str(src), out])
+        schema = node.TaoMateRefVSR.INPUT_TYPES()
+        values = [self.params[k] for k in schema["required"] if k != "video"]
+        values.insert(6, "fixed")
+        self.assertEqual(nodes[4]["widgets_values"], values)
+        self.assertIn(self.params["profile"], schema["required"]["profile"][0])
+
+    def test_full_clip_ordered_refs_and_hd(self):
+        def run(command, directory, env, check_interrupt):
+            self.assertEqual(command[0], "/venv/bin/python")
+            self.assertIn("--nproc-per-node=1", command)
+            for key, value in {"--input": self.source, "--tp": 1, "--ulysses": 1,
+                               "--size": "2560x1440", "--steps": 2, "--seed": 42}.items():
+                self.assertEqual(command[command.index(key)+1], str(value))
+            prompt = Path(command[command.index("--prompt-file")+1])
+            self.assertEqual(prompt.read_text(encoding="utf-8"), "图像\n<Picture 1>")
+            files = [command[i+1] for i, arg in enumerate(command) if arg in ("--ref", "--hd-reference")]
+            self.assertEqual([Path(f).stem for f in files], ["reference_1", "reference_2", "hd_reference"])
+            for file, size in zip(files, [(5, 3), (2, 4), (8, 8)]):
+                with Image.open(file) as im:
+                    self.assertEqual(im.size, size)
+                    self.assertEqual(im.getpixel((0, 0)), (128, 128, 128))
+            Path(command[command.index("--output")+1]).write_bytes(b"compressed result")
+
+        self.params["prompt"] = "图像\n<Picture 1>"
+        refs = [torch.full((1, h, w, 3), 0.5) for w, h in [(5, 3), (2, 4), (8, 8)]]
+        with patch.object(node, "_run", run), patch.dict(os.environ, TAOMATE_PYTHON="/venv/bin/python"):
+            result, = node.TaoMateRefVSR().restore(Video(str(self.source)), **self.params,
+                                                  reference_1=refs[0], reference_2=refs[1], hd_reference=refs[2])
+        self.assertEqual(result.source.read(), b"compressed result")
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+
+    def test_rejects_gaps_and_batches(self):
+        for kwargs in [dict(reference_2=torch.zeros(1, 2, 3, 3)), dict(reference_1=torch.zeros(2, 2, 3, 3))]:
+            with self.assertRaises(ValueError):
+                node.TaoMateRefVSR().restore(Video(str(self.source)), **self.params, **kwargs)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+
+    def test_trimmed_video_uses_edited_source(self):
+        video = Video(str(self.source))
+        video.get_active_trim_window = lambda: (1, 5)
+        video.save_to = Mock()
+        output = node._video_file(video, self.root)
+        self.assertNotEqual(output, self.source)
+        video.save_to.assert_called_once_with(str(output))
+
+    def test_cuda_visibility(self):
+        with patch.dict(os.environ, CUDA_VISIBLE_DEVICES="3,7"):
+            self.assertEqual(node._worker_env(torch.device("cuda:1"))["CUDA_VISIBLE_DEVICES"], "7")
+            self.assertEqual(os.environ["CUDA_VISIBLE_DEVICES"], "3,7")
+
+    @unittest.skipUnless(os.name == "posix", "The CLI uses Linux and a CUDA worker")
+    def test_worker_failure_and_cancellation_propagate(self):
+        with self.assertRaisesRegex(RuntimeError, "exited with code 7"):
+            node._run([sys.executable, "-c", "raise SystemExit(7)"], self.root, os.environ.copy(), lambda: None)
+        with self.assertRaises(KeyboardInterrupt):
+            node._run([sys.executable, "-c", "import time; time.sleep(10)"],
+                      self.root, os.environ.copy(), Mock(side_effect=KeyboardInterrupt))
+
+
+if __name__ == "__main__":
+    unittest.main()
