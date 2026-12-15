@@ -73,14 +73,16 @@ def main(argv=None):
         args.model_root = args.model_root.parent
     if not (args.model_root / "Ref2VA").is_dir():
         parser.error("--model-root must contain Ref2VA/.")
-    if "LOCAL_RANK" not in os.environ:
-        env = os.environ.copy()
-        if args.low_vram and "PYTORCH_CUDA_ALLOC_CONF" not in env:
-            env.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
+    world = args.tp * args.ulysses
+    if world > 1 and "LOCAL_RANK" not in os.environ:
         subprocess.run([sys.executable, "-m", "torch.distributed.run", "--standalone",
-                        f"--nproc-per-node={args.tp * args.ulysses}", "--module", "h3vsr.cli", *argv],
-                       check=True, env=env)
+                        f"--nproc-per-node={world}", "--module", "h3vsr.cli", *argv], check=True)
         return
+    if world == 1 and "LOCAL_RANK" in os.environ and os.getenv("WORLD_SIZE", "1") != "1":
+        parser.error("A single-GPU job cannot run under a multi-process launcher.")
+    # Set the allocator before importing PyTorch in this process.
+    if args.low_vram and "PYTORCH_CUDA_ALLOC_CONF" not in os.environ:
+        os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
     from .pipeline import restore
     restore(args)
 

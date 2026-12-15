@@ -1,4 +1,4 @@
-"""Single-node distributed video restoration."""
+"""Single-GPU or single-node distributed video restoration."""
 import gc
 import os
 from contextlib import ExitStack
@@ -53,14 +53,19 @@ def _stage_reporter(device, rank):
 
 
 def restore(args):
-    rank, local_rank, world = (int(os.environ[k]) for k in ("RANK", "LOCAL_RANK", "WORLD_SIZE"))
-    if world != args.tp * args.ulysses or int(os.environ["LOCAL_WORLD_SIZE"]) != world:
-        raise ValueError("Use one node with TP × Ulysses CUDA devices.")
+    world = args.tp * args.ulysses
+    if world == 1:
+        rank = local_rank = 0
+    else:
+        rank, local_rank = (int(os.environ[k]) for k in ("RANK", "LOCAL_RANK"))
+        if int(os.environ["WORLD_SIZE"]) != world or int(os.environ["LOCAL_WORLD_SIZE"]) != world:
+            raise ValueError("Use one node with TP × Ulysses CUDA devices.")
     torch.cuda.set_device(local_rank)
     device = torch.device("cuda", local_rank)
-    dist.init_process_group("nccl", timeout=timedelta(hours=3))
+    if world > 1:
+        dist.init_process_group("nccl", timeout=timedelta(hours=3))
     try:
-        context = parallel_groups(args.tp, args.ulysses, rank)
+        context = parallel_groups(args.tp, args.ulysses, rank) if world > 1 else ParallelContext()
         report = _stage_reporter(device, rank)
         with ExitStack() as stack, use_parallel_context(context):
             directory = [None]
@@ -70,7 +75,8 @@ def restore(args):
                 directory[0] = stack.enter_context(TemporaryDirectory(prefix="h3vsr-", dir=args.work_dir))
                 print("Preparing source video and audio", flush=True)
                 prepare_media(args.input, work_dir=Path(directory[0]), scale=args.scale, output_wh=args.size)
-            dist.broadcast_object_list(directory, src=0, device=device)
+            if world > 1:
+                dist.broadcast_object_list(directory, src=0, device=device)
             stack.enter_context(torch.inference_mode())
             media = PreparedMedia.load(Path(directory[0]))
             report("Prepare media")
@@ -117,9 +123,11 @@ def restore(args):
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 print("Decoding the full sequence", flush=True)
             decode_output(args.model_root, result, media, args.output, device=device, context=context)
-            dist.barrier()
+            if world > 1:
+                dist.barrier()
             report("Video decode and export")
             if rank == 0:
                 print(f"Saved {args.output}", flush=True)
     finally:
-        dist.destroy_process_group()
+        if world > 1:
+            dist.destroy_process_group()

@@ -96,7 +96,7 @@ class OffloadTests(unittest.TestCase):
 
     def test_low_vram_uses_one_rank(self):
         with TemporaryDirectory() as directory, patch.dict("os.environ", {}, clear=True), \
-                patch("h3vsr.cli.subprocess.run") as launch:
+                patch("h3vsr.cli.subprocess.run") as launch, patch("h3vsr.pipeline.restore") as restore:
             root = Path(directory)
             (root / "Ref2VA").mkdir()
             for file in ("adapter.safetensors", "upsampler.safetensors", "clip.mp4"):
@@ -107,7 +107,11 @@ class OffloadTests(unittest.TestCase):
             main(args)
             self.assertIn("--nproc-per-node=8", launch.call_args.args[0])
             main(args + ["--low-vram"])
-            self.assertIn("--nproc-per-node=1", launch.call_args.args[0])
+            restore.assert_called_once()
+            self.assertTrue(restore.call_args.args[0].low_vram)
+            main(args + ["--tp", "1", "--ulysses", "1"])
+            self.assertFalse(restore.call_args.args[0].low_vram)
             with self.assertRaises(SystemExit), patch("sys.stderr"):
                 main(args + ["--low-vram", "--tp", "2"])
-            self.assertEqual(launch.call_count, 2)
+            self.assertEqual(launch.call_count, 1)
+            self.assertEqual(restore.call_count, 2)

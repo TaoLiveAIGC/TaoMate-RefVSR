@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -45,7 +46,7 @@ class NodeTests(unittest.TestCase):
         mock_modules = patch.dict(sys.modules, modules)
         mock_modules.start()
         self.addCleanup(mock_modules.stop)
-        self.source = self.root / "original.mp4"
+        self.source = self.root / "原始 视频.mp4"
         self.source.touch()
         self.api = json.loads((node.ROOT / "workflows/taomate_refvsr_api.json").read_text(encoding="utf-8"))
         self.params = {k: v for k, v in self.api["4"]["inputs"].items() if not isinstance(v, list)}
@@ -75,7 +76,8 @@ class NodeTests(unittest.TestCase):
 
                 def run(command, directory, env, check_interrupt, steps):
                     self.assertEqual(command.count("--low-vram"), int(profile == "balanced"))
-                    self.assertIn("--nproc-per-node=1", command)
+                    self.assertNotIn("torch.distributed.run", command)
+                    self.assertEqual(command[1:5], ["-X", "utf8", "-u", str(node.ROOT / "infer.py")])
                     self.assertEqual(command[command.index("--steps")+1], "2")
                     self.assertNotIn("--ref", command)
                     Path(command[command.index("--output")+1]).write_bytes(b"result")
@@ -86,8 +88,11 @@ class NodeTests(unittest.TestCase):
     def test_full_clip_ordered_refs_and_hd(self):
         def run(command, directory, env, check_interrupt, steps):
             self.assertEqual(steps, 2)
-            self.assertEqual(command[0], "/venv/bin/python")
-            self.assertIn("--nproc-per-node=1", command)
+            self.assertEqual(command[0], "/python 环境/bin/python")
+            self.assertEqual(env["PYTHONIOENCODING"], "utf-8")
+            for key in ("TEMP", "TMP", "TMPDIR"):
+                self.assertEqual(env[key], str(directory))
+            self.assertNotIn("torch.distributed.run", command)
             for key, value in {"--input": self.source, "--tp": 1, "--ulysses": 1,
                                "--size": "2560x1440", "--steps": 2, "--seed": 42}.items():
                 self.assertEqual(command[command.index(key)+1], str(value))
@@ -103,7 +108,7 @@ class NodeTests(unittest.TestCase):
 
         self.params["prompt"] = "图像\n<Picture 1>"
         refs = [torch.full((1, h, w, 3), 0.5) for w, h in [(5, 3), (2, 4), (8, 8)]]
-        with patch.object(node, "_run", run), patch.dict(os.environ, TAOMATE_PYTHON="/venv/bin/python"):
+        with patch.object(node, "_run", run), patch.dict(os.environ, TAOMATE_PYTHON="/python 环境/bin/python"):
             result, = node.TaoMateRefVSR().restore(Video(str(self.source)), **self.params,
                                                   reference_1=refs[0], reference_2=refs[1], hd_reference=refs[2])
         self.assertEqual(result.source.read(), b"compressed result")
@@ -127,6 +132,21 @@ class NodeTests(unittest.TestCase):
         with patch.dict(os.environ, CUDA_VISIBLE_DEVICES="3,7"):
             self.assertEqual(node._worker_env(torch.device("cuda:1"), "standard")["CUDA_VISIBLE_DEVICES"], "7")
             self.assertEqual(os.environ["CUDA_VISIBLE_DEVICES"], "3,7")
+
+    def test_cpu_host_does_not_pass_parent_ranks(self):
+        inherited = dict(LOCAL_RANK="2", RANK="2", WORLD_SIZE="4", LOCAL_WORLD_SIZE="4",
+                         MASTER_ADDR="localhost", MASTER_PORT="29500", TORCHELASTIC_RUN_ID="parent")
+        with patch.dict(os.environ, CUDA_VISIBLE_DEVICES="3,7", **inherited):
+            env = node._worker_env(torch.device("cpu"), "standard")
+            self.assertEqual(env["CUDA_VISIBLE_DEVICES"], "3")
+            self.assertTrue(set(inherited).isdisjoint(env))
+            self.assertEqual(os.environ["LOCAL_RANK"], "2")
+
+    def test_isolated_python_imports_checkout(self):
+        # Like the portable ._pth setup, -I excludes the script folder and PYTHONPATH.
+        run = subprocess.run([sys.executable, "-I", "-X", "utf8", "-u", str(node.ROOT / "infer.py"), "--help"],
+                             cwd=self.root, capture_output=True, encoding="utf-8", check=True)
+        self.assertIn("--low-vram", run.stdout)
 
     def test_balanced_allocator_default_respects_existing_config(self):
         cpu = torch.device("cpu")
@@ -157,13 +177,29 @@ class NodeTests(unittest.TestCase):
                 updates = self.progress_bar.return_value.update_absolute.call_args_list
                 self.assertEqual([call.args[0] for call in updates], list(range(1, 9 + steps)))
 
-    @unittest.skipUnless(os.name == "posix", "The CLI uses Linux and a CUDA worker")
     def test_worker_failure_and_cancellation_propagate(self):
         with self.assertRaisesRegex(RuntimeError, "exited with code 7"):
             node._run([sys.executable, "-c", "raise SystemExit(7)"], self.root, os.environ.copy(), lambda: None, 2)
         with self.assertRaises(KeyboardInterrupt):
             node._run([sys.executable, "-c", "import time; time.sleep(10)"],
                       self.root, os.environ.copy(), Mock(side_effect=KeyboardInterrupt), 2)
+
+    def test_windows_cancellation_targets_only_worker_tree(self):
+        process = Mock(pid=318)
+        process.poll.return_value = 1
+        with patch.object(sys, "platform", "win32"), patch.object(subprocess, "CREATE_NO_WINDOW", 123, create=True), \
+                patch.object(subprocess, "run") as taskkill:
+            node._stop_worker(process)
+            args = taskkill.call_args.args[0]
+            self.assertTrue(args[0].endswith("taskkill.exe"))
+            self.assertEqual(args[1:], ["/PID", "318", "/T", "/F"])
+            process.kill.assert_not_called()
+            process.wait.assert_called_once()
+            process.poll.return_value = None
+            taskkill.side_effect = OSError("missing taskkill")
+            node._stop_worker(process)
+            process.kill.assert_called_once()
+            self.assertEqual(process.wait.call_count, 2)
 
 
 if __name__ == "__main__":
