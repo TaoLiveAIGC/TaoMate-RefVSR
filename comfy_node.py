@@ -101,7 +101,7 @@ class TaoMateRefVSR:
                 "size": ("STRING", {"default": "", "tooltip": "Optional center crop, e.g. 2560x1440. Leave empty for input × scale."}),
                 "steps": ("INT", {"default": 2, "min": 1, "max": 2}),
                 "sigma": ("FLOAT", {"default": 0.5, "min": 0.01, "max": 1.0, "step": 0.01}),
-                "seed": ("INT", {"default": 42, "min": 0, "max": 2**53 - 1, "control_after_generate": False}),
+                "seed": ("INT", {"default": 42, "min": 0, "max": 2**53 - 1, "control_after_generate": True}),
                 "profile": (["standard"],),
             },
             "optional": {
