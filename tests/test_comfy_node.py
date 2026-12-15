@@ -125,8 +125,19 @@ class NodeTests(unittest.TestCase):
 
     def test_cuda_visibility(self):
         with patch.dict(os.environ, CUDA_VISIBLE_DEVICES="3,7"):
-            self.assertEqual(node._worker_env(torch.device("cuda:1"))["CUDA_VISIBLE_DEVICES"], "7")
+            self.assertEqual(node._worker_env(torch.device("cuda:1"), "standard")["CUDA_VISIBLE_DEVICES"], "7")
             self.assertEqual(os.environ["CUDA_VISIBLE_DEVICES"], "3,7")
+
+    def test_balanced_allocator_default_respects_existing_config(self):
+        cpu = torch.device("cpu")
+        with patch.dict(os.environ, clear=True):
+            self.assertEqual(node._worker_env(cpu, "balanced")["PYTORCH_ALLOC_CONF"], "expandable_segments:True")
+            self.assertNotIn("PYTORCH_ALLOC_CONF", node._worker_env(cpu, "standard"))
+            os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "backend:cudaMallocAsync"
+            self.assertNotIn("PYTORCH_ALLOC_CONF", node._worker_env(cpu, "balanced"))
+            del os.environ["PYTORCH_CUDA_ALLOC_CONF"]
+            os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:False"
+            self.assertEqual(node._worker_env(cpu, "balanced")["PYTORCH_ALLOC_CONF"], "expandable_segments:False")
 
     def test_worker_progress_tracks_only_ordered_milestones(self):
         for steps in (1, 2):

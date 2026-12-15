@@ -38,13 +38,16 @@ def _save_image(image, path):
     Image.fromarray(pixels.to(torch.uint8).numpy()).save(path, compress_level=1)
 
 
-def _worker_env(device):
+def _worker_env(device, profile):
     env = os.environ.copy()
     # Pick the same physical device even with a reordered CUDA_VISIBLE_DEVICES.
     if device.type == "cuda":
         index = device.index if device.index is not None else torch.cuda.current_device()
         visible = env.get("CUDA_VISIBLE_DEVICES")
         env["CUDA_VISIBLE_DEVICES"] = visible.split(",")[index].strip() if visible else str(index)
+    # torchrun starts here, so mirror the CLI allocator default before CUDA init.
+    if profile == "balanced" and "PYTORCH_CUDA_ALLOC_CONF" not in env:
+        env.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
     env["PYTHONUNBUFFERED"] = "1"
     return env
 
@@ -186,7 +189,7 @@ class TaoMateRefVSR:
             if device.type == "cuda":
                 mm.free_memory(float("inf"), device)
                 mm.soft_empty_cache()
-            _run(command, directory, _worker_env(device), mm.throw_exception_if_processing_interrupted, steps)
+            _run(command, directory, _worker_env(device, profile), mm.throw_exception_if_processing_interrupted, steps)
             # Preserve the compressed MP4 for downstream nodes, including cached
             # and trimmed videos, without retaining a 2K float tensor or temp files.
             return (InputImpl.VideoFromFile(BytesIO(output.read_bytes())),)
