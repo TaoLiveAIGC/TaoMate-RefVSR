@@ -1,0 +1,36 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "A_input.mp4"
+    }
+  },
+  "4": {
+    "class_type": "TaoMateRefVSR",
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ],
+      "prompt": "Restore this continuous product shot of a dark green rectangular tea box on a wooden tabletop. A hand slowly turns the box from front to side. Follow the original timing, camera framing, straight edges, floral illustration and warm light. Preserve the existing printing, small lettering and symbols as the surface rotates. Keep all packaging details stable over time.",
+      "scale": 3,
+      "size": "2560x1440",
+      "steps": 2,
+      "sigma": 0.5,
+      "seed": 42,
+      "profile": "balanced"
+    }
+  },
+  "5": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "4",
+        0
+      ],
+      "filename_prefix": "video/TaoMate-Tea-0refs",
+      "format": "mp4",
+      "format.codec": "auto"
+    }
+  }
+}

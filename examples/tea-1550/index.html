@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f1">
+  <title>Keep the shot. Can you read the label? · TaoMate-RefVSR</title>
+  <meta name="description" content="Drag across three frames of a turning tea box. Compare a 480p clip and its two-step 2K restoration. Get the original inputs and ComfyUI workflows.">
+  <meta property="og:title" content="Can you read the label as it turns? · TaoMate-RefVSR">
+  <meta property="og:description" content="A five-second shot, two references and a test you can repeat. Compare 480p and 2K frame by frame.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/comparison.jpg">
+  <meta property="og:image:width" content="1248">
+  <meta property="og:image:height" content="740">
+  <meta property="og:image:alt" content="Matching close-ups of the tea label at 480p and after reference-guided upscaling.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../taomate.svg">
+  <link rel="stylesheet" href="./tea.css">
+  <script src="./tea.js" defer></script>
+</head>
+<body id="top">
+  <a href="#compare" class="skip" data-zh="直接看同帧对照">Skip to comparison</a>
+  <header class="mast wrap">
+    <a class="brand" href="../../"><img src="../../taomate.svg" width="30" height="30" alt="">TaoMate<span>RefVSR</span></a>
+    <nav>
+      <a href="#test" class="wide" data-zh="参考图实验">Reference test</a>
+      <a href="#run" class="wide" data-zh="动手复现">Run it</a>
+      <a href="?lang=zh" id="language" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+    </nav>
+  </header>
+  <main>
+    <section id="compare" class="hero wrap" aria-labelledby="title">
+      <div class="intro">
+        <div class="kicker"><span data-zh="桂花乌龙">Osmanthus oolong</span><span>1550-raw</span></div>
+        <h1 id="title"><em data-zh="动作满意，包装糊了。">Keep the shot.</em> <span data-zh="还得重拍吗？">Can you read the label as it turns?</span></h1>
+      </div>
+      <figure class="viewer">
+        <div class="legend"><span data-zh="480p 原片">480p source</span><span data-zh="2K 输出 · 1550-raw">2K result · 1550-raw</span></div>
+        <div class="stage" id="stage">
+          <img id="result" src="./frames/result-24.jpg" alt="Restored tea box label" data-zh-alt="超分后的茶盒标签" draggable="false" fetchpriority="high">
+          <img id="source" src="./frames/input-24.jpg" alt="Same area in the 480p source" data-zh-alt="480p 原片的相同区域" draggable="false" fetchpriority="high">
+          <div class="line" aria-hidden="true">
+            <div class="handle"><svg viewBox="0 0 32 20" width="28" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 4l-6 6 6 6M22 4l6 6-6 6"/></svg></div>
+          </div>
+          <input type="range" name="split" id="split" min="0" max="100" step="1" value="50" aria-label="Reveal the 480p source on the left" data-zh-label="调整左侧 480p 原片的显示比例" aria-describedby="drag">
+          <p id="notice" role="status" hidden></p>
+        </div>
+        <div class="frames" role="group" aria-label="Choose a frame" data-zh-label="选择画面">
+          <button type="button" data-frame="24" aria-pressed="true"><b data-zh="正面">Front</b><span>F24 · 1.00 s</span></button>
+          <button type="button" data-frame="60" aria-pressed="false"><b data-zh="转角">Turn</b><span>F60 · 2.50 s</span></button>
+          <button type="button" data-frame="108" aria-pressed="false"><b data-zh="侧面">Side</b><span>F108 · 4.50 s</span></button>
+        </div>
+        <figcaption>
+          <p id="observation" aria-live="polite" data-zh="看花瓣下的净含量和批号。能读出 24 g 和 LOT G07 / 02 吗？">Look below the blossoms. Can you make out 24 g and LOT G07 / 02?</p>
+          <div class="utility">
+            <span id="drag" data-zh="左右拖动，或用方向键">Drag or use the arrow keys</span>
+            <button type="button" data-copy="compare" data-zh="复制当前帧链接">Copy frame link</button>
+          </div>
+        </figcaption>
+        <noscript><a href="./comparison.jpg">View the side-by-side image / 查看同帧对照图</a></noscript>
+      </figure>
+      <div class="actions">
+        <p data-zh="左右两边是同一帧的同一处细节。我们用两张高清图引导超分，正面图也作高清首帧，提示词包含包装文字。">Both sides show the same detail in the same frame. Two reference images guide the result. The front image also guides the opening frame, and the prompt includes the printed text.</p>
+        <div class="links">
+          <a class="primary" href="./Tea-1550-ComfyUI.zip" download><span data-zh="下载茶盒示例">Get the tea example</span><small>ZIP · 18 MiB ↓</small></a>
+          <a href="#watch" data-zh="看完整转动 ↓">Watch the turn ↓</a>
+        </div>
+        <p class="fine" data-zh="本页直接看，无需登录或上传。示例包内含原片、两张图和 ComfyUI 工作流，权重需另备。">No sign-in or upload to compare. The ZIP contains the clip, two images and ComfyUI workflows. Get weights separately.</p>
+        <a class="next-test" href="#test" data-zh="参考图究竟帮了什么？看独立实验 →">What do the references add? See the separate test →</a>
+      </div>
+    </section>
+
+    <section id="watch" class="motion" aria-labelledby="watch-title">
+      <div class="wrap motion-layout">
+        <div>
+          <div class="kicker" data-zh="01 / 原速播放">01 / Original speed</div>
+          <h2 id="watch-title" data-zh="看转角，别只看定格。">Watch the turn.</h2>
+          <p data-zh="这条 AI 生成的原片共 121 帧。留意第 60 帧附近，侧面的英文在转动时仍会变糊。对照参考图，检查茶盒停下后的水量和水温。">Follow the side panel through frame 60. Some English lettering still blurs during the turn. Check the water volume and temperature against the references when the box stops.</p>
+          <p class="spec" data-zh="AI 生成素材 · 121 帧 · 24 fps · 无声">AI-generated inputs · 121 frames · 24 fps · Silent</p>
+          <div class="refs photographs">
+            <a href="./frames/front.png" target="_blank" rel="noopener"><img src="./frames/front.jpg" alt="" loading="lazy" decoding="async"><span data-zh="正面原图 ↗">Front reference ↗</span></a>
+            <a href="./frames/side.png" target="_blank" rel="noopener"><img src="./frames/side.jpg" alt="" loading="lazy" decoding="async"><span data-zh="侧面原图 ↗">Side reference ↗</span></a>
+          </div>
+        </div>
+        <figure>
+          <video controls playsinline muted preload="metadata" src="./example.mp4" aria-label="480p and 2K matched video comparison" data-zh-label="480p 原片与 2K 超分的原速对照"></video>
+          <figcaption><a href="./example.mp4" data-zh="打开视频 ↗">Open video ↗</a><span>854 × 480 → 2560 × 1440</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="test" class="wrap block" aria-labelledby="test-title">
+      <details id="test-panel">
+        <summary>
+          <span class="kicker" data-zh="02 / 独立对照 · 0 张与 2 张">02 / Separate test · 0 vs. 2</span>
+          <span class="heading" id="test-title" data-zh="去掉参考图，会发生什么？">What changes without references?</span>
+          <span class="toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="test-body">
+          <div class="test-note">
+            <p data-zh="这组单独运行的对照只改变静态参考图数量。两组都不接高清首帧，提示词都不含标签原文。与上方示例的条件不同，请在本组内比较。">These separate runs vary the number of still references. Neither uses an HD opening frame or quotes the label in the prompt. Compare the two runs with each other, since the example above used different inputs.</p>
+            <p data-zh="先看笔画，再看转动时文字和图案是否稳定。请用原始参考图核对，不要只凭锐度判断文字是否准确。">Check the strokes, then watch whether the lettering and artwork stay consistent. Use the reference images to verify wording. Sharp lettering can still be wrong.</p>
+            <div class="refs">
+              <a href="./workflows/Tea-0refs.json" download data-zh="无图工作流 ↓">0 refs · JSON ↓</a>
+              <a href="./workflows/Tea-2refs.json" download data-zh="双图工作流 ↓">2 refs · JSON ↓</a>
+            </div>
+            <div class="refs">
+              <a href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/demo/examples/tea-1550/REPRODUCE.md" data-zh="复现实验 ↗">Test protocol ↗</a>
+              <button type="button" data-copy="test" data-zh="复制实验链接">Copy test link</button>
+            </div>
+          </div>
+          <figure>
+            <a href="./reference-test.jpg" target="_blank" rel="noopener"><img loading="lazy" width="2400" height="1940" src="./reference-test.jpg" alt="Source, no stills and two stills at matched moments" data-zh-alt="同一时刻的原片、无静态参考图和两张参考图结果"></a>
+            <figcaption>
+              <a href="./reference-test.jpg" target="_blank" rel="noopener" data-zh="看原尺寸图 ↗">Full-size image ↗</a>
+              <a href="./reference-test.mp4" data-zh="看连续视频 ↗">Watch the test video ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+      </details>
+    </section>
+
+    <section id="run" class="wrap block run" aria-labelledby="run-title">
+      <div>
+        <div class="kicker" data-zh="03 / 在本地试一遍">03 / Try it locally</div>
+        <h2 id="run-title" data-zh="换成你的镜头。">Bring your own shot.</h2>
+        <p data-zh="先跑通茶盒，再一次只换一个输入。">Start with the tea box, then change one input at a time.</p>
+        <div class="links">
+          <a href="./Tea-1550-ComfyUI.zip" class="primary" download data-zh="下载示例 · 18 MiB ↓">Example ZIP · 18 MiB ↓</a>
+          <a href="https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR" data-zh="HF 模型页 ↗">HF model ↗</a>
+        </div>
+      </div>
+      <ol>
+        <li><a href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui" data-zh="按 GitHub 说明安装节点 ↗">Install the node via GitHub ↗</a>
+          <p data-zh="准备 1550-raw 适配器、配套上采样器和匹配的原版 H3 Ref2VA 目录。如果 Manager 中还没有可安装版本，请使用 GitHub 的 comfyui 分支。">Use the 1550-raw adapter and matching upsampler with the original H3 Ref2VA folder. If ComfyUI Manager has no installable version, use the comfyui branch on GitHub.</p>
+          <a class="small" href="https://registry.comfy.org/nodes/taomate-refvsr" data-zh="查看 Registry 状态 ↗">Check Registry status ↗</a>
+        </li>
+        <li><b data-zh="先试工作流">Run the sample</b>
+          <p data-zh="将 input 中的三个文件放入 ComfyUI/input，拖入 workflows/Tea.json，选择 balanced，点击运行。">Copy the three input files into ComfyUI/input, drop workflows/Tea.json onto the canvas and run the balanced profile.</p>
+        </li>
+        <li><b data-zh="替换视频、参考图和提示词">Swap the clip, images and prompt</b>
+          <p data-zh="用你有权使用的素材。参考图按提示词顺序连接。若第一张图不匹配开场，断开 hd_reference。根据原片调整输出尺寸。">Use footage you can share. Match the reference order to the prompt. Disconnect hd_reference if the first image does not match the opening. Set output dimensions for your clip.</p>
+        </li>
+      </ol>
+    </section>
+    <aside class="wrap online">
+      <a href="https://huggingface.co/spaces/hugging-apps/taomate-refvsr" data-zh="在线试短片 ↗">Try a short clip online ↗</a>
+      <p data-zh="外部 HF Space 最长 3 秒，输入长边上限 960 像素，放大 2 倍。上方茶盒示例使用本地 3 倍流程。">The external HF Space previews up to 3 seconds at 2×, with a 960 px limit on the input’s long edge. The local tea example uses 3× scaling.</p>
+    </aside>
+  </main>
+  <footer class="wrap">
+    <a href="../../" data-zh="← 项目主页">← Project home</a>
+    <p data-zh="TaoLiveAIGC · AI 生成素材 · 仅供学术研究与演示，禁止商用。">TaoLiveAIGC · AI-generated materials · Academic research and demonstration only. No commercial use.</p>
+    <a href="https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR#license-and-acknowledgement" data-zh="使用说明 ↗">Usage notice ↗</a>
+  </footer>
+  <div id="feedback" role="status" hidden></div>
+  <dialog id="share">
+    <form method="dialog"><button data-zh="关闭">Close</button></form>
+    <label for="url" data-zh="复制下方链接">Copy the link below</label>
+    <input id="url" readonly>
+  </dialog>
+</body>
+</html>

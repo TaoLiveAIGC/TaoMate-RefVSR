@@ -7,6 +7,8 @@
 
 This branch contains the static [project website](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
+The [interactive tea example](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/) uses the public 1550-raw release. [Inspect the experiment and workflows](examples/tea-1550/REPRODUCE.md) for a separate run with zero and two reference images, no HD opening frame and no transcribed label text.
+
 - [Main repository](https://github.com/TaoLiveAIGC/TaoMate-RefVSR): full-clip inference code and documentation.
 - [ComfyUI installation and workflow](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · Run locally on a single NVIDIA GPU using the existing `1550-raw` weights.
 - [Model weights](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR): generator adapter and paired latent upsampler on Hugging Face.

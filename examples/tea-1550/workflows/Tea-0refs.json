@@ -1,0 +1,202 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "title": "Video / 854 x 480",
+      "pos": [
+        60,
+        70
+      ],
+      "size": [
+        320,
+        270
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "A_input.mp4"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "TaoMateRefVSR",
+      "pos": [
+        500,
+        160
+      ],
+      "size": [
+        460,
+        540
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "name": "reference_1",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "reference_2",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "reference_3",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "reference_4",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "hd_reference",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TaoMateRefVSR"
+      },
+      "widgets_values": [
+        "Restore this continuous product shot of a dark green rectangular tea box on a wooden tabletop. A hand slowly turns the box from front to side. Follow the original timing, camera framing, straight edges, floral illustration and warm light. Preserve the existing printing, small lettering and symbols as the surface rotates. Keep all packaging details stable over time.",
+        3,
+        "2560x1440",
+        2,
+        0.5,
+        42,
+        "fixed",
+        "balanced"
+      ],
+      "color": "#204445",
+      "bgcolor": "#192e34",
+      "title": "TaoMate-RefVSR / 0 references"
+    },
+    {
+      "id": 5,
+      "type": "SaveVideo",
+      "title": "Save / 24 fps",
+      "pos": [
+        1050,
+        160
+      ],
+      "size": [
+        510,
+        490
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/TaoMate-Tea-0refs",
+        "mp4",
+        "auto"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "Note",
+      "title": "Tea / 1550-raw / 0 references",
+      "pos": [
+        500,
+        765
+      ],
+      "size": [
+        460,
+        275
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Copy A_input.mp4 into ComfyUI/input/.\n\nThis run uses the source video and text alone. Leave all image inputs disconnected.\n\nBoth runs use the same prompt and seed, with no HD opening frame. Compare frames 24, 60 and 108 at the same zoom."
+      ],
+      "color": "#243450",
+      "bgcolor": "#19273a"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.77,
+      "offset": [
+        74,
+        64
+      ]
+    }
+  },
+  "version": 0.4
+}
