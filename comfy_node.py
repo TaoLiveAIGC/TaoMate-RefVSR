@@ -128,7 +128,10 @@ class TaoMateRefVSR:
                 "steps": ("INT", {"default": 2, "min": 1, "max": 2}),
                 "sigma": ("FLOAT", {"default": 0.5, "min": 0.01, "max": 1.0, "step": 0.01}),
                 "seed": ("INT", {"default": 42, "min": 0, "max": 2**53 - 1, "control_after_generate": True}),
-                "profile": (["standard"],),
+                "profile": (["balanced", "standard"], {
+                    "default": "balanced",
+                    "tooltip": "Both profiles use one GPU. Balanced reduces VRAM use. Standard requires a high-memory GPU.",
+                }),
             },
             "optional": {
                 **{f"reference_{i}": ("IMAGE", {"tooltip": f"Single image for <Picture {i}>."}) for i in range(1, 5)},
@@ -144,7 +147,7 @@ class TaoMateRefVSR:
 
         if not prompt.strip():
             raise ValueError("Enter a restoration prompt.")
-        if profile != "standard":
+        if profile not in ("balanced", "standard"):
             raise ValueError(f"Unknown profile: {profile}")
         models = Path(folder_paths.models_dir)
         base = Path(os.getenv("TAOMATE_MODEL_ROOT", models / "MiniMax-H3")).expanduser().resolve()
@@ -163,6 +166,8 @@ class TaoMateRefVSR:
                        "--model-root", str(base), "--weights", str(weights), "--work-dir", tmp,
                        "--input", str(source), "--output", str(output), "--prompt-file", str(text),
                        "--scale", str(scale), "--steps", str(steps), "--sigma", str(sigma), "--seed", str(seed)]
+            if profile == "balanced":
+                command.append("--low-vram")
             if size.strip():
                 command.extend(["--size", size.strip()])
             refs = (reference_1, reference_2, reference_3, reference_4)
