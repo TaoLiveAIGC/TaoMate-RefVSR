@@ -8,6 +8,7 @@
 This branch contains the static [project website](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
 - [Main repository](https://github.com/TaoLiveAIGC/TaoMate-RefVSR): full-clip inference code and documentation.
+- [ComfyUI installation and workflow](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · Run locally on a single NVIDIA GPU using the existing `1550-raw` weights.
 - [Model weights](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR): generator adapter and paired latent upsampler on Hugging Face.
 - [Online Demo](https://huggingface.co/spaces/hugging-apps/taomate-refvsr): live single-GPU Gradio Space on Hugging Face.
 - [Demo videos](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/tag/demo-2026-12-04): original-quality MP4 files in this repository's Releases.
