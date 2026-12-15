@@ -49,10 +49,35 @@ def _worker_env(device):
     return env
 
 
-def _run(command, directory, env, check_interrupt):
+def _stage_progress(steps):
+    from comfy.utils import ProgressBar
+
+    # Count milestones, not elapsed time. Ignore other worker logs and retries.
+    markers = (
+        "Preparing source video", "Encoding video", "Loading the text encoder",
+        "Upscaling the full video", "Loading the H3 backbone", "[rank 0] DiT and adapter loading:",
+        *(f"Full clip: Euler step {i}/{steps}" for i in range(1, steps + 1)),
+        "Decoding the full sequence", "Saved ",
+    )
+    bar = ProgressBar(len(markers))
+    current = 0
+
+    def update(line):
+        nonlocal current
+        for i in range(current, len(markers)):
+            if line.startswith(markers[i]):
+                current = i + 1
+                bar.update_absolute(current)
+                break
+
+    return update
+
+
+def _run(command, directory, env, check_interrupt, steps):
     # Use a file instead of blocking on a pipe while the model is loading.
     log = directory / "worker.log"
     tail = deque(maxlen=24)
+    update = _stage_progress(steps)
     with log.open("wb") as output, log.open(encoding="utf-8", errors="replace") as reader:
         process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True,
                                    stdout=output, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
@@ -63,6 +88,7 @@ def _run(command, directory, env, check_interrupt):
                 for line in reader:
                     print(line, end="", flush=True)
                     tail.append(line)
+                    update(line.strip())
                 if done:
                     break
                 try:
@@ -155,7 +181,7 @@ class TaoMateRefVSR:
             if device.type == "cuda":
                 mm.free_memory(float("inf"), device)
                 mm.soft_empty_cache()
-            _run(command, directory, _worker_env(device), mm.throw_exception_if_processing_interrupted)
+            _run(command, directory, _worker_env(device), mm.throw_exception_if_processing_interrupted, steps)
             # Preserve the compressed MP4 for downstream nodes, including cached
             # and trimmed videos, without retaining a 2K float tensor or temp files.
             return (InputImpl.VideoFromFile(BytesIO(output.read_bytes())),)
