@@ -267,8 +267,9 @@ body:has(#teaserLightbox[open]) { overflow: hidden; }
   .gallery-grid { gap: 22px 12px; }
   .gallery-group-heading { padding-top: 16px; margin-bottom: 13px; font-size: 26px; }
   .brand { font-size: 17px; }
+  .mast .mastrow { flex-wrap: wrap; gap: 6px 20px; padding-block: 8px; }
   .mast .brand, .mast nav { white-space: nowrap; }
-  .mast nav { gap: 8px; }
+  .mast nav { flex-wrap: wrap; gap: 6px 14px; }
   #shortlistNav { padding-left: 8px; }
   .product-name { margin-left: -5px; padding: 0; font-size: inherit; }
   .mast nav a { font-size: 12px; }
