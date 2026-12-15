@@ -1,0 +1,13 @@
+tests/
+.github/
+demo/
+examples/
+weights/
+outputs/
+*.safetensors
+*.pt
+*.pth
+*.mp4
+*.zip
+# ComfyUI scans workflows/*.json as visual templates. Keep the API prompt on GitHub.
+workflows/taomate_refvsr_api.json

@@ -6,14 +6,29 @@ build-backend = "setuptools.build_meta"
 name = "taomate-refvsr"
 authors = [{ name = "TaoLiveAIGC Team" }]
 version = "0.1.0"
-description = "Reference-guided video super-resolution with MiniMax-H3"
+description = "Two-step video super-resolution guided by reference images. Requires a separate Python worker, MiniMax-H3 Ref2VA and TaoMate-RefVSR weights."
 readme = "README.md"
+license = { file = "THIRD_PARTY_NOTICES.md" }
 requires-python = ">=3.10"
-dependencies = [
-    "torch>=2.9,<3", "torchvision>=0.24,<1", "torchaudio>=2.9,<3",
-    "transformers==4.57.6", "diffusers==0.35.2", "huggingface-hub>=0.34,<1",
-    "safetensors>=0.4.5", "einops>=0.8", "numpy>=1.24,<3", "Pillow>=10", "av>=14", "PyYAML>=6",
+classifiers = [
+    "Operating System :: POSIX :: Linux",
+    "Environment :: GPU :: NVIDIA CUDA",
 ]
+dynamic = ["dependencies"]
+
+[project.urls]
+Repository = "https://github.com/TaoLiveAIGC/TaoMate-RefVSR"
+Documentation = "https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui"
+Issues = "https://github.com/TaoLiveAIGC/TaoMate-RefVSR/issues"
+
+[tool.comfy]
+PublisherId = "zivkidd1"
+DisplayName = "TaoMate-RefVSR"
+
+# Install these pins only when explicitly installing the inference worker with pip.
+# ComfyUI already provides the dependencies used by the node itself.
+[tool.setuptools.dynamic]
+dependencies = { file = ["worker-requirements.txt"] }
 
 [project.scripts]
 taomate-refvsr = "h3vsr.cli:main"

@@ -112,13 +112,17 @@ The adapter and upsampler are released as a matched pair and retain their origin
 
 Follow the box as it turns. The example includes an AI-generated 480p clip, two reference images, a prompt containing the label text, and two workflows. The front image also guides the first frame. The ZIP contains no weights.
 
-[Download the visual workflow](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the workflow](workflows/taomate_refvsr.json) · [API prompt](workflows/taomate_refvsr_api.json) · [Download the node ZIP](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/archive/refs/heads/comfyui.zip)
+[Download the visual workflow](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the workflow](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr.json) · [API prompt](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr_api.json) · [Download the node ZIP](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/archive/refs/heads/comfyui.zip)
 
 **Already have the public weights?** Reuse the same adapter and upsampler. Both files have the safetensors metadata tag `release=1550-raw`. The ComfyUI integration and both memory profiles use this existing release.
 
 The repository doubles as a ComfyUI custom node. The example connects **Load Video** and two **Load Image** nodes to **TaoMate-RefVSR**, followed by **Save Video**. It uses ComfyUI's built-in `VIDEO` and `IMAGE` types. No additional node packs are required.
 
 ### Install
+
+**Using ComfyUI Manager?** If you installed `taomate-refvsr` by `zivkidd1` from the Registry, skip the Git clone below. Use the actual folder name in every command, usually `custom_nodes/taomate-refvsr` in lowercase. Keep just one copy of the node.
+
+The node still requires the inference worker, FFmpeg, FFprobe and model files. Step 2 installs the worker dependencies in a separate environment so that ComfyUI can keep its existing packages. The visual workflow ships with the node. The API workflow is available separately on GitHub.
 
 1. Use a recent ComfyUI on Linux with an NVIDIA GPU that supports native BF16. Install the **comfyui** branch from the ComfyUI directory. If you already have this branch, link that checkout instead. If you use the ZIP, extract it and rename its top-level folder to `TaoMate-RefVSR` under `custom_nodes`.
 
