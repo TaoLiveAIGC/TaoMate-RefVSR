@@ -44,6 +44,9 @@ def _worker_env(device, profile):
     for key in ("RANK", "LOCAL_RANK", "GROUP_RANK", "ROLE_RANK", "WORLD_SIZE",
                 "LOCAL_WORLD_SIZE", "ROLE_WORLD_SIZE", "MASTER_ADDR", "MASTER_PORT"):
         env.pop(key, None)
+    for key in tuple(env):
+        if key.startswith("TORCHELASTIC_"):
+            del env[key]
     # Pick the same physical device even with a reordered CUDA_VISIBLE_DEVICES.
     index = 0
     if device.type == "cuda":
@@ -83,7 +86,7 @@ def _stage_progress(steps):
 def _stop_worker(process):
     """Stop this worker and its FFmpeg children before removing their files."""
     if sys.platform == "win32":
-        taskkill = os.path.join(os.environ["SystemRoot"], "System32", "taskkill.exe")
+        taskkill = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "taskkill.exe")
         try:
             subprocess.run([taskkill, "/PID", str(process.pid), "/T", "/F"], timeout=15,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -210,7 +213,11 @@ class TaoMateRefVSR:
             if device.type == "cuda":
                 mm.free_memory(float("inf"), device)
                 mm.soft_empty_cache()
-            _run(command, directory, _worker_env(device, profile), mm.throw_exception_if_processing_interrupted, steps)
+            env = _worker_env(device, profile)
+            # The decoder has its own temporary directory. Keep it under this
+            # job so a forced cancellation also removes unfinished FFmpeg files.
+            env.update(TMPDIR=tmp, TEMP=tmp, TMP=tmp)
+            _run(command, directory, env, mm.throw_exception_if_processing_interrupted, steps)
             # Preserve the compressed MP4 for downstream nodes, including cached
             # and trimmed videos, without retaining a 2K float tensor or temp files.
             return (InputImpl.VideoFromFile(BytesIO(output.read_bytes())),)

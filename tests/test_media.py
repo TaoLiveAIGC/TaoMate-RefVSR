@@ -30,6 +30,7 @@ class MediaTests(unittest.TestCase):
                     pixels = np.load(media.pixels_path, mmap_mode='r')
                     self.assertEqual(len(pixels), media.geometry['frame_count'])
                     np.testing.assert_array_equal(pixels[-1], pixels[count - 1])
+                    del pixels
                     self.assertEqual(media.pcm_path.stat().st_size,
                                      round(media.geometry['frame_count'] * 32000 / 24) * 4)
 

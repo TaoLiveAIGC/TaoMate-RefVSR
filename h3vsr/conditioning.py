@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import gc
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import NamedTemporaryFile
 
 import numpy as np
@@ -64,12 +65,21 @@ def _patch(latent):
 
 
 def _encode_video(codec, frames, seed, prefix=False):
-    count, h, w, _ = frames.shape
-    vae = codec.video_vae
-    pixels = torch.empty((1, 3, count, h, w), dtype=torch.float32, device=codec.device)
-    for start in range(0, count, 16):
-        block = vae.processor.convert_numpy_to_tensor(frames[start:start+16], codec.device)
-        pixels[:, :, start:start+16].copy_(vae.processor.transform_tensor(block.unsqueeze(0)))
+    try:
+        count, h, w, _ = frames.shape
+        vae = codec.video_vae
+        pixels = torch.empty((1, 3, count, h, w), dtype=torch.float32, device=codec.device)
+        for start in range(0, count, 16):
+            # Windows cannot unlink a mapped file. A tensor or traceback can
+            # retain the converter's input, so give it an independent block.
+            if sys.platform == "win32" and isinstance(frames, np.memmap):
+                chunk = np.array(frames[start:start+16], copy=True)
+            else:
+                chunk = frames[start:start+16]
+            block = vae.processor.convert_numpy_to_tensor(chunk, codec.device)
+            pixels[:, :, start:start+16].copy_(vae.processor.transform_tensor(block.unsqueeze(0)))
+    finally:
+        del frames
     with _visual_rng(codec, (w, h), seed):
         encoded = vae.encode_videos([pixels], transform_input=False, use_fp16_latent=True,
                                     encode_prefix=prefix)
@@ -154,8 +164,7 @@ def encode_conditions(model_root, media, prompt, reference_images, hd_reference,
         codec.device = device
         codec.video_vae.encoder.to(device)
         codec.video_vae.quant_conv.to(device)
-        source = np.load(media.pixels_path, mmap_mode="r", allow_pickle=False)
-        native = _encode_video(codec, source, seed)
+        native = _encode_video(codec, np.load(media.pixels_path, mmap_mode="r", allow_pickle=False), seed)
         images, ref_blocks, rows = [], [], []
         for path in reference_images:
             image = _reference(path)
@@ -172,7 +181,6 @@ def encode_conditions(model_root, media, prompt, reference_images, hd_reference,
                 imgvid_cond_num_frames=len(reference_images), generator=torch.Generator().manual_seed(seed),
                 noise_aug=.999,
             ))
-        del source
         hd_rows = None
         if hd_reference is not None:
             hd = _hd_canvas(hd_reference, media)

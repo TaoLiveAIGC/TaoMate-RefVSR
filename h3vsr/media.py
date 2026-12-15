@@ -105,23 +105,26 @@ def prepare_media(source, *, work_dir, scale=2, output_wh=None):
     pixels = np.lib.format.open_memmap(
         media.pixels_path, mode="w+", dtype=np.uint8, shape=(native_frames, ch, cw, 3)
     )
-    pos = 0
-    with av.open(str(source)) as container:
-        for i, frame in enumerate(container.decode(video=0)):
-            if i != selected[pos]:
-                continue
-            padded = np.pad(frame.to_ndarray(format="rgb24"),
-                            ((top, bottom), (left, right), (0, 0)), mode="edge")
-            while pos < count and selected[pos] == i:
-                pixels[pos] = padded
-                pos += 1
-            if pos == count:
-                break
-    if pos != count:
-        raise ValueError(f"Decoded {pos} of {count} requested frames")
-    pixels[count:] = pixels[count - 1]
-    pixels.flush()
-    del pixels
+    try:
+        pos = 0
+        with av.open(str(source)) as container:
+            for i, frame in enumerate(container.decode(video=0)):
+                if i != selected[pos]:
+                    continue
+                padded = np.pad(frame.to_ndarray(format="rgb24"),
+                                ((top, bottom), (left, right), (0, 0)), mode="edge")
+                while pos < count and selected[pos] == i:
+                    pixels[pos] = padded
+                    pos += 1
+                if pos == count:
+                    break
+        if pos != count:
+            raise ValueError(f"Decoded {pos} of {count} requested frames")
+        pixels[count:] = pixels[count - 1]
+        pixels.flush()
+    finally:
+        # Avoid retaining the mapping through a decode error's traceback.
+        del pixels
 
     length = round(native_frames * 32_000 / 24) * 4
     with media.pcm_path.open("wb") as f:
