@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib
 import json
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping
@@ -25,6 +26,37 @@ from .offload import bind_weight
 
 class H3NativeWeightError(RuntimeError):
     pass
+
+
+class _MappedAdaLNLinear(torch.nn.Module):
+    """Single-rank AdaLN projection with no persistent weight mapping."""
+
+    def __init__(self, prefix, key_to_shard):
+        super().__init__()
+        self.sources = [(key_to_shard[prefix + leaf], prefix + leaf) for leaf in ("weight", "bias")]
+        self._staged = None
+
+    def _load(self, device):
+        safe_open = importlib.import_module("safetensors").safe_open
+        tensors = []
+        for shard, name in self.sources:
+            # The other weights in this shard live for the whole clip. Open a
+            # separate mapping here so the AdaLN pages can be released early.
+            with safe_open(str(shard), framework="pt", device="cpu") as handle:
+                tensors.append(handle.get_tensor(name).to(device))
+        return tensors
+
+    @contextmanager
+    def stage(self, device):
+        self._staged = self._load(device)
+        try:
+            yield
+        finally:
+            self._staged = None
+
+    def forward(self, value):
+        weight, bias = self._staged or self._load(value.device)
+        return torch.nn.functional.linear(value, weight, bias)
 
 
 @dataclass(frozen=True)
@@ -146,6 +178,9 @@ def _local_tensor(
         if leaf not in {"weight", "bias"}:
             return value
         if name.endswith("attn.qkv_proj.weight"):
+            if model.compact_streaming and name.startswith("blocks."):
+                # Retain the original mmap layout for CPU-backed blocks.
+                return value
             value = reorder_grouped_qkv_to_qkv(
                 value,
                 num_query_groups=model.arch.num_attention_heads,
@@ -174,11 +209,17 @@ def _local_tensor(
 def load_minimax_h3_dit_weights(
     model: MiniMaxH3DiT,
     transformer_root: str | Path,
+    *,
+    compact_streaming: bool = False,
 ) -> H3NativeWeightReceipt:
     """Stream official safetensors one tensor at a time into TP-local parameters."""
 
     if not isinstance(model, MiniMaxH3DiT):
         raise TypeError("model must be MiniMaxH3DiT")
+    if compact_streaming and (not model.stream_blocks or model.parallel_context.tp_world_size != 1
+                              or model.parallel_context.ulysses_world_size != 1):
+        raise ValueError("Compact streaming requires single-device block offload")
+    model.compact_streaming = compact_streaming
     root = _safe_regular_root(Path(transformer_root))
     key_to_shard, shards = _resolve_shards(root)
     safe_open = importlib.import_module("safetensors").safe_open
@@ -245,7 +286,7 @@ def load_minimax_h3_dit_weights(
     for name in MINIMAX_H3_FP32_BUFFER_NAMES:
         if model.get_buffer(name).dtype != torch.float32:
             raise H3NativeWeightError(f"H3 buffer must stay fp32: {name}")
-    return H3NativeWeightReceipt(
+    receipt = H3NativeWeightReceipt(
         transformer_root=str(root),
         shard_count=len(shards),
         tensor_count=len(state),
@@ -255,6 +296,15 @@ def load_minimax_h3_dit_weights(
         buffer_count=sum(1 for _ in model.buffers()),
         streamed_w8a8_linear_count=streamed_w8a8_linear_count,
     )
+    if compact_streaming:
+        # All shapes and dtypes were checked above. Keep only the locations
+        # of these matrices until the actual clip's timestep plan is known.
+        for index, block in enumerate(model.blocks):
+            block.grouped_qkv = True
+            block.adaln_proj.linear = _MappedAdaLNLinear(
+                f"blocks.{index}.adaln_proj.linear.", key_to_shard
+            )
+    return receipt
 
 
 __all__ = [

@@ -25,6 +25,13 @@ def _call_on_device(block, hidden, **kwargs):
     # by the next block is ordered without copying any weights back to CPU.
     tensors = chain(block.named_parameters(), block.named_buffers())
     state = {k: t.to(hidden.device, non_blocking=True) for k, t in tensors}
+    if getattr(block, "grouped_qkv", False):
+        # H3 stores [head, QKV, dim, in]. The LoRA delta is already in QKV
+        # order, so transpose only the base projection, on the compute device.
+        key = "attn.qkv_proj.base.weight" if "attn.qkv_proj.base.weight" in state else "attn.qkv_proj.weight"
+        weight = state[key]
+        state[key] = weight.view(block.attn.num_heads, 3, -1).transpose(0, 1).reshape_as(weight)
+        del weight
     return torch.func.functional_call(block, state, (hidden,), kwargs, strict=True)
 
 

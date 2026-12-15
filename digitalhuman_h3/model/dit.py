@@ -141,6 +141,7 @@ class MiniMaxH3DiT(nn.Module):
             raise ValueError("H3-VSR uses native BF16 projections")
 
         self.stream_blocks = stream_blocks
+        self.compact_streaming = False
         self.blocks = nn.ModuleList()
         with torch.device("meta") if stream_blocks else nullcontext():
             for index in range(self.arch.num_layers):
@@ -177,6 +178,28 @@ class MiniMaxH3DiT(nn.Module):
         for block in self.blocks:
             block.adaln_proj.enable_inference_static_cache()
         self.final_layer.adaln_proj.enable_inference_static_cache()
+
+    def prepare_streamed_adaln(self, timesteps: list[torch.Tensor]) -> None:
+        """Project all steps once per staged block, preserving each step's row grouping."""
+        self.enable_inference_static_timestep_cache()
+        inputs = [self._adaln_input(self.time_embedder(t.view(-1))) for t in timesteps]
+        for block in self.blocks:
+            with block.adaln_proj.linear.stage(inputs[0].device):
+                for value in inputs:
+                    block.adaln_proj(value)
+
+    def _adaln_input(self, timestep_embedding: torch.Tensor) -> torch.Tensor:
+        if not self._inference_static_timestep_cache_enabled:
+            return F.silu(timestep_embedding).to(BF16)
+        key = id(timestep_embedding)
+        value = self._inference_static_adaln_input_cache.get(key)
+        if value is None:
+            value = F.silu(timestep_embedding).to(BF16)
+            self._inference_static_adaln_input_cache[key] = value
+            self._inference_static_adaln_input_misses += 1
+        else:
+            self._inference_static_adaln_input_hits += 1
+        return value
 
     def inference_static_timestep_cache_stats(self) -> dict[str, int]:
         time_hits, time_misses = self.time_embedder.inference_static_cache_stats()
@@ -534,17 +557,7 @@ class MiniMaxH3DiT(nn.Module):
             refined_prompt_embeds_length=kwargs.get("refined_prompt_embeds_length"),
             local_embedding_layout=kwargs.get("local_embedding_layout"),
         )
-        if self._inference_static_timestep_cache_enabled:
-            adaln_key = id(timestep_embedding)
-            adaln_input = self._inference_static_adaln_input_cache.get(adaln_key)
-            if adaln_input is None:
-                adaln_input = F.silu(timestep_embedding).to(BF16)
-                self._inference_static_adaln_input_cache[adaln_key] = adaln_input
-                self._inference_static_adaln_input_misses += 1
-            else:
-                self._inference_static_adaln_input_hits += 1
-        else:
-            adaln_input = F.silu(timestep_embedding).to(BF16)
+        adaln_input = self._adaln_input(timestep_embedding)
         inverse_indices = inverse_indices.to(device)
         block_inverse = inverse_indices[row_start:row_stop]
         if block_token_tags is None:

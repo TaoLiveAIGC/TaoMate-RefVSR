@@ -67,12 +67,15 @@ class FullClipBranch:
         static["refined_prompt_embeds_length"] = int(static["prompt_embeds"].shape[0])
         static["rope_cache"] = transformer.build_rope_cache(static["img_position_ids"], device=device)
 
-    def velocity(self, refs, video, audio, sigma, hd=None):
-        branch = self.branch
-        unique, inverse, combined = branch.prepare_timestep_plan(
-            video_timesteps=[1.0 - sigma], audio_timesteps=[1.0],
+    def timestep_plan(self, sigmas):
+        return self.branch.prepare_timestep_plan(
+            video_timesteps=[1.0 - sigma for sigma in sigmas], audio_timesteps=[1.0] * len(sigmas),
             imgvid_cond_noise_aug=0.999, audio_ref_cond_noise_aug=1.0,
-        )[0]
+        )
+
+    def velocity(self, refs, video, audio, sigma, hd=None, step_timesteps=None):
+        branch = self.branch
+        unique, inverse, combined = step_timesteps or self.timestep_plan([sigma])[0]
         if self.clean_positions is not None:
             inverse = inverse.clone()
             clean_index = torch.nonzero(unique == 1.0, as_tuple=False).item()
@@ -109,8 +112,12 @@ def denoise_latents(transformer, clean_latents, shared, geometry, device, contex
         hd = hd.to(device=device, dtype=torch.float32)
     branch = FullClipBranch(transformer, shared, geometry, device, context)
     schedule = sigma_schedule(sigma, steps)
+    plan = [None] * steps
+    if getattr(transformer, "compact_streaming", False):
+        plan = branch.timestep_plan(schedule[:-1])
+        transformer.prepare_streamed_adaln([unique for unique, _, _ in plan])
     for step, (current, following) in enumerate(zip(schedule, schedule[1:]), 1):
-        velocity = branch.velocity(refs, video, audio, current, hd=hd)
+        velocity = branch.velocity(refs, video, audio, current, hd=hd, step_timesteps=plan[step - 1])
         video.add_(velocity, alpha=current - following)
         if on_progress is not None:
             on_progress(step, steps)

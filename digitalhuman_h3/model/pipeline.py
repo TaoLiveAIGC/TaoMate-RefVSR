@@ -94,7 +94,8 @@ class MiniMaxH3NativePipeline:
                     stream_blocks=stream_blocks,
                 )
                 receipt = load_minimax_h3_dit_weights(
-                    transformer, self.partition_root / "transformer"
+                    transformer, self.partition_root / "transformer",
+                    compact_streaming=stream_blocks and self.world_size == 1,
                 )
             transformer.eval()
             self.transformer = transformer
