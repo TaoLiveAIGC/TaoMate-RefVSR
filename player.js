@@ -363,7 +363,8 @@
  function saveFilm(c) {
    if(saved.has(c.id))saved.delete(c.id);else saved.add(c.id);
    try {localStorage.setItem(storageKey,JSON.stringify([...saved]));} catch {}
-   $('savedCount').textContent=data.cases.filter(c=>saved.has(c.id)&&!hidden.has(c.id)).length;
+   const savedCountEl = $('savedCount');
+   if (savedCountEl) savedCountEl.textContent=data.cases.filter(c=>saved.has(c.id)&&!hidden.has(c.id)).length;
    if(filter==='shortlist'){cards();return;}
    const button=$('cards').querySelector('.card-save[data-case="'+c.id+'"]');
    if(button)saveState(button,c);
@@ -461,7 +462,8 @@
      Number(categoryOf(b)==='people-everyday-life')-Number(categoryOf(a)==='people-everyday-life'));
    $('galleryHeading').textContent=filter==='shortlist'?'Your shortlist':filter==='hidden'?'Hidden films':'Demos';
    $('caseCount').textContent=visible.length+(visible.length===1?' film':' films');
-   $('savedCount').textContent=data.cases.filter(c=>saved.has(c.id)&&!hidden.has(c.id)).length;
+   const savedCountEl = $('savedCount');
+   if (savedCountEl) savedCountEl.textContent=data.cases.filter(c=>saved.has(c.id)&&!hidden.has(c.id)).length;
    $('emptyPicks').hidden=visible.length>0;
    $('emptyPicks').textContent=filter==='shortlist'?'Save a film from the library to add it to your shortlist.':'No films match this view.';
    $('copyPicks').hidden=filter!=='shortlist'||visible.length===0;
@@ -501,11 +503,9 @@
        if(event.detail===0)card.querySelector('[data-control="play"]').focus({preventScroll:true});
      };
      const play=document.createElement('button');play.type='button';play.className='card-play';play.textContent='▶ '+durationText(c);play.setAttribute('aria-label',tx('play')+' · '+localized(c.title)+' · '+durationText(c));play.onclick=open;
-     const save=document.createElement('button');save.type='button';save.className='card-save';save.dataset.case=c.id;saveState(save,c);
-     save.onclick=()=>{saveFilm(c);const next=list.querySelector('.card-save[data-case="'+c.id+'"]');(next||$('shortlistNav')).focus({preventScroll:true});};
      const bounds=document.createElement('div');bounds.className='thumb-bounds';
      bounds.style.width='100%';bounds.style.height='100%';
-     bounds.append(a,b,rail,range);tile.append(bounds,labels,play,save);
+     bounds.append(a,b,rail,range);tile.append(bounds,labels,play);
      const caption=document.createElement('button');caption.className='card-caption';caption.type='button';caption.onclick=open;
      caption.title=localized(c.title);
      const name=document.createElement('span');name.className='cardname';name.textContent=localized(c.title);
@@ -524,10 +524,9 @@
    }
    for(const grid of list.querySelectorAll('.gallery-grid'))layoutGallery(grid);
    const filters=$('filters');filters.replaceChildren();
-   const narrowed=filter!=='all'||$('frameFilter').value||$('sizeFilter').value;
-   const groups=narrowed||visibility.canEdit?['all']:[];
+   const groups=['all', ...showcaseCategories.keys()];
    if(visibility.canEdit&&data.cases.some(c=>hidden.has(c.id)))groups.push('hidden');
-   filters.closest('.gallery-tools').hidden=groups.length===0;
+   filters.closest('.gallery-tools').hidden=false;
    for(const g of groups){
      const b=document.createElement('button');b.type='button';b.textContent=tx(g);b.setAttribute('aria-pressed',String(filter===g));
      b.onclick=()=>{readFacets(new URLSearchParams());chooseFilter(g);};filters.append(b);
@@ -540,7 +539,8 @@
    for(const grid of $('cards').querySelectorAll('.gallery-grid'))layoutGallery(grid);
  }).observe($('cards'));
  $('frameFilter').onchange=$('sizeFilter').onchange=()=>chooseFilter(filter);
- $('shortlistNav').onclick=e=>{e.preventDefault();readFacets(new URLSearchParams());chooseFilter('shortlist');$('collection').scrollIntoView();};
+ const shortlistNavEl = $('shortlistNav');
+ if (shortlistNavEl) shortlistNavEl.onclick=e=>{e.preventDefault();readFacets(new URLSearchParams());chooseFilter('shortlist');$('collection').scrollIntoView();};
  $('copyPicks').onclick=async()=>{
    const selected=data.cases.filter(c=>saved.has(c.id)&&!hidden.has(c.id));
    const page=new URL(location.pathname,location.origin);

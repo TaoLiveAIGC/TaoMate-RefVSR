@@ -7,9 +7,11 @@
 
 This branch contains the static [project website](https://taoliveaigc.github.io/TaoMate-RefVSR/).
 
-- [Main repository](https://github.com/TaoLiveAIGC/TaoMate-RefVSR): inference code coming soon.
+- [Main repository](https://github.com/TaoLiveAIGC/TaoMate-RefVSR): full-clip inference code and documentation.
+- [Model weights](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR): generator adapter and paired latent upsampler on Hugging Face.
+- [Online Demo](https://huggingface.co/spaces/hugging-apps/taomate-refvsr): live single-GPU Gradio Space on Hugging Face.
 - [Demo videos](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/releases/tag/demo-2026-12-04): original-quality MP4 files in this repository's Releases.
-- Images and fonts are stored in this branch. Font licenses are included in `fonts/`.
+- Baseline comparison media (`media/baselines/`), figures, images, and fonts are stored in this branch. Font licenses are included in `fonts/`.
 
 GitHub Pages serves the root of the `demo` branch. All displayed media are hosted on GitHub; source-attribution links are retained.
 

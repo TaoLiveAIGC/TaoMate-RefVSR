@@ -4,27 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff7f1">
-  <meta name="description" content="TaoMate-RefVSR is built on H3-Ref2VA for reference-based video super-resolution to 2K in two steps. Watch the demos and compare the results with the input video.">
+  <meta name="description" content="TaoMate-RefVSR is an open-source reference-based two-step video super-resolution model built on H3-Ref2VA. Upscale 480p drafts directly to 2K while restoring small lettering, logos, and fine textures from reference images.">
   <title>TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution</title>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://taoliveaigc.github.io/TaoMate-RefVSR/">
   <meta property="og:title" content="TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution">
+  <meta property="og:description" content="Open-source two-step 2K video super-resolution guided by reference images. Compare against NVlabs Open-H3-Regenerate-2K-IC and MiniMax H3 Official 2K, or try the live Hugging Face Space demo.">
   <meta property="og:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/teaser/teaser-research-desktop.jpg?v=20261212-v1">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1490">
   <meta property="og:image:alt" content="TaoMate-RefVSR accepts a video and optional reference images and generates 2K video in two steps. Matched frames show text repair and fine-detail recovery.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution">
+  <meta name="twitter:description" content="Open-source 2-step 480p-to-2K video super-resolution guided by reference images. Code, weights, and live Hugging Face Space demo available.">
+  <meta name="twitter:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/teaser/teaser-research-desktop.jpg?v=20261212-v1">
   <link rel="icon" href="./taomate.svg?v=poster-1">
   <link rel="stylesheet" href="./style.css?v=poster-1">
   <link rel="stylesheet" href="./teaser.css?v=20261212-v1">
+  <link rel="stylesheet" href="./baselines.css?v=20261215-v1">
   <script defer src="./cases.js?v=20261212-v1"></script>
   <script defer src="./visibility.js?v=poster-1"></script>
-  <script defer src="./player.js?v=20261212-v1"></script>
-  <script defer src="./teaser.js?v=20261212-v1"></script>
+  <script defer src="./player.js?v=20261215-v1"></script>
+  <script defer src="./teaser.js?v=20261215-v1"></script>
+  <script defer src="./baselines.js?v=20261215-v1"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="mast">
   <div class="wrap mastrow">
     <a class="brand" href="#top" aria-label="TaoMate RefVSR"><img src="./taomate.svg?v=poster-1" width="31" height="31" alt="">TaoMate<span class="product-name">RefVSR</span></a>
-    <nav aria-label="Project navigation"><a href="#results-figure">Overview</a><a href="#collection">Demos</a><a href="#projects" class="projects-nav">TaoMate projects</a><a id="shortlistNav" href="#shortlist">Shortlist <span id="savedCount">0</span></a></nav>
+    <nav aria-label="Project navigation">
+      <a href="#results-figure">Overview</a>
+      <a href="#comparisons">Comparisons</a>
+      <a href="#collection">Demos</a>
+      <a href="#projects" class="projects-nav">TaoMate projects</a>
+      <a class="nav-pill" href="https://huggingface.co/spaces/hugging-apps/taomate-refvsr" target="_blank" rel="noopener">Try Online Demo ↗</a>
+    </nav>
   </div>
 </header>
 <main id="main">
@@ -34,14 +49,16 @@
         <h1 id="headline">TaoMate<span>-RefVSR</span></h1>
         <h2>2K in <em>two steps.</em></h2>
         <p class="hero-description">Reference-Based Two-Step Video Super-Resolution</p>
+        <p class="hero-workflow">Draft cheaply at 480p, pick the best take, and upscale directly to 2K in two Euler steps—restoring small lettering, serial numbers, and fine textures from your reference images.</p>
         <p class="hero-foundation" id="authors"><strong>Authors</strong><br>
           <a href="mailto:lyon.lxy@taobao.com">Xinyang&nbsp;Li</a>, <a href="mailto:xuzeran.xzr@taobao.com">Zeran&nbsp;Xu</a>, Bihan&nbsp;Li, Qiaonan&nbsp;Li, Qijun&nbsp;Gan, Chenwei&nbsp;Zhang, <a href="mailto:meiguang.jmg@taobao.com">Meiguang&nbsp;Jin</a>, Junfeng&nbsp;Ma</p>
         <address class="hero-foundation author-emails"><strong>Email</strong> · <a href="mailto:lyon.lxy@taobao.com">lyon.lxy@taobao.com</a> · <a href="mailto:xuzeran.xzr@taobao.com">xuzeran.xzr@taobao.com</a> · <a href="mailto:meiguang.jmg@taobao.com">meiguang.jmg@taobao.com</a></address>
-        <p class="hero-foundation">Built on <strong>H3-Ref2VA</strong> for two-step video super-resolution.</p>
+        <p class="hero-foundation">Built on <strong>H3-Ref2VA</strong> by the <strong>TaoLiveAIGC</strong> team (Taobao &amp; Tmall Group).</p>
         <nav class="resource-links" aria-label="Research resources">
-          <a class="resource-link" href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR" target="_blank" rel="noopener">Code</a>
+          <a class="resource-link" href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR" target="_blank" rel="noopener">Code <span>GitHub</span></a>
+          <a class="resource-link weights-link" href="https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR" target="_blank" rel="noopener">Weights <span>Hugging Face</span></a>
+          <a class="resource-link demo-link" href="https://huggingface.co/spaces/hugging-apps/taomate-refvsr" target="_blank" rel="noopener">Online Demo <span>HF Space ↗</span></a>
           <button class="resource-link" type="button" disabled>arXiv <span>Coming soon</span></button>
-          <button class="resource-link" type="button" disabled>Weights <span>Coming soon</span></button>
         </nav>
       </div>
       <div class="hero-art" aria-label="Featured video comparisons">
@@ -89,12 +106,130 @@
       </figure>
     </div>
   </section>
+
+  <section class="baselines-section" id="comparisons" aria-labelledby="comparisonsHeading">
+    <div class="wrap">
+      <div class="baselines-header">
+        <div>
+          <p class="baselines-eyebrow">Baseline Comparisons</p>
+          <h2 id="comparisonsHeading">vs. NVlabs Open-H3 IC &amp; MiniMax H3 Official</h2>
+          <p class="baselines-lead">Starting from the exact same 480p source clips, compare reference-free open upscaling (<strong>NVlabs Open-H3-Regenerate-2K-IC</strong>), closed commercial 2K regeneration (<strong>MiniMax H3 Official</strong>), and our open-source two-step <strong>TaoMate-RefVSR</strong>.</p>
+        </div>
+      </div>
+
+      <div class="spec-table-wrap">
+        <table class="spec-table" aria-label="Method capability comparison">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Availability</th>
+              <th>Denoising Steps</th>
+              <th>Input Handling (for 480p source)</th>
+              <th>Reference Images</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K-IC" target="_blank" rel="noopener">NVlabs Open-H3-Regenerate-2K-IC</a></td>
+              <td><span class="spec-badge open">Open weights</span></td>
+              <td>3 steps (<code>up3</code>)</td>
+              <td>Resized &amp; cropped to 1344×768</td>
+              <td>Not supported (video + prompt)</td>
+            </tr>
+            <tr>
+              <td><a href="https://platform.minimax.cn/docs/api-reference/video-generation-v2-regeneration" target="_blank" rel="noopener">MiniMax H3 Official 2K</a></td>
+              <td><span class="spec-badge closed">Closed API</span></td>
+              <td>API managed</td>
+              <td>Adapted &amp; padded to 1344×768</td>
+              <td>Supported (multi-ref + prompt)</td>
+            </tr>
+            <tr class="is-ours">
+              <td>TaoMate-RefVSR (Ours)</td>
+              <td><span class="spec-badge open">Open code + weights</span></td>
+              <td><strong>2 steps</strong> (Euler)</td>
+              <td><strong>Direct 480p → 2K</strong> (3× latent scale)</td>
+              <td><strong>Supported</strong> (multi-ref + optional HD prefix)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="baseline-explorer" id="baselineExplorer">
+        <div class="baseline-bar">
+          <div class="baseline-tabs" id="baselineTabs" role="tablist" aria-label="Comparison cases"></div>
+          <div class="baseline-modes" id="baselineModes" role="group" aria-label="View mode">
+            <button type="button" class="baseline-mode-btn" data-mode="grid" aria-pressed="true">4-Way Sync Grid</button>
+            <button type="button" class="baseline-mode-btn" data-mode="nvidia" aria-pressed="false">Wipe vs NVlabs</button>
+            <button type="button" class="baseline-mode-btn" data-mode="minimax" aria-pressed="false">Wipe vs MiniMax</button>
+            <button type="button" class="baseline-mode-btn" data-mode="input" aria-pressed="false">Wipe vs 480p</button>
+          </div>
+        </div>
+
+        <div class="baseline-stage-wrap">
+          <div class="baseline-stage" id="baselineStage">
+            <canvas id="baselineCanvas" aria-label="Synchronized four-way video comparison"></canvas>
+            <video id="baselineVideo" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+            <div class="baseline-quad-labels" id="baselineQuadLabels">
+              <span class="q-tag q-tl">Input (480p)</span>
+              <span class="q-tag q-tr">NVlabs Open-H3 IC · 3 steps · no ref</span>
+              <span class="q-tag q-bl">MiniMax H3 Official · Closed API</span>
+              <span class="q-tag q-br">TaoMate-RefVSR (Ours) · 2 steps · open</span>
+            </div>
+            <div class="baseline-wipe-ui" id="baselineWipeUi" hidden>
+              <div class="divider" id="baselineDivider"><span class="grip" aria-hidden="true">‹ ›</span></div>
+              <div class="split" id="baselineSlider" role="slider" tabindex="0" aria-valuemin="2" aria-valuemax="98" aria-valuenow="50" aria-label="Drag to compare baseline and TaoMate-RefVSR"></div>
+              <div class="image-label left"><span id="baselineWipeLeft">NVlabs Open-H3 IC</span></div>
+              <div class="image-label right"><span>TaoMate-RefVSR (Ours)</span></div>
+            </div>
+            <span id="baselineNotice" class="notice" role="status" hidden></span>
+          </div>
+
+          <div class="baseline-transport">
+            <button id="baselinePlay" type="button" class="icon" aria-label="Play"><span class="playglyph" aria-hidden="true"></span></button>
+            <input id="baselineScrub" type="range" min="0" max="120" value="24" step="1" aria-label="Seek by frame">
+            <output id="baselineClock">1.00s · F024/120</output>
+            <button id="baselinePrev" type="button" class="icon stepper" aria-label="Previous frame">‹</button>
+            <button id="baselineNext" type="button" class="icon stepper" aria-label="Next frame">›</button>
+            <button id="baselineJump" type="button" class="baseline-jump">Jump to key frame (1.00 s)</button>
+            <button id="baselineExpand" type="button" class="icon expand" aria-label="Fullscreen">⛶</button>
+          </div>
+        </div>
+
+        <div class="baseline-details">
+          <div class="baseline-meta-row">
+            <div class="baseline-meta-copy">
+              <h3 id="baselineTitle">01 · Osmanthus Oolong Tea Tin</h3>
+              <p id="baselineCaption"></p>
+            </div>
+            <div class="baseline-refs" id="baselineRefs"></div>
+          </div>
+
+          <div class="baseline-crops-head">
+            <strong>Native 2560 × 1440 Detail Crops</strong>
+            <span id="baselineCropNote"></span>
+          </div>
+          <div class="baseline-crop-grid" id="baselineCropGrid"></div>
+        </div>
+      </div>
+
+      <figure class="project-figure baseline-matrix-figure">
+        <a class="poster-cover" id="baselineMatrixOverview" href="./teaser/comparison-baselines-en.jpg?v=20261215-v1" aria-haspopup="dialog" aria-label="Enlarge the five-case baseline comparison figure">
+          <img src="./teaser/comparison-baselines-en.jpg?v=20261215-v1" width="2400" height="2324" loading="lazy" alt="Five-case side-by-side detail comparison of Input 480p, NVlabs Open-H3 IC, MiniMax H3 Official, and TaoMate-RefVSR across tea tin lettering, egret silk embroidery, felt crescent satchel, mechanical watch serial T-08/036, and dual ink bottles.">
+          <span class="poster-open">Enlarge matrix <span aria-hidden="true">↗</span></span>
+        </a>
+        <figcaption class="project-caption"><strong>Figure 2.</strong> Matched native-2K crops across five test cases generated from the same 480p source clips. Click any figure or crop above to inspect at full resolution.</figcaption>
+      </figure>
+
+      <p class="baseline-protocol-note"><strong>Comparison protocol &amp; checkpoint note:</strong> All four tracks start from the same 24 fps 854×480 source video and are synchronized on frames 0–120 (5.04 s); all three 2K outputs are 2560×1440. Methods differ in prompts, reference-image support, preprocessing (NVlabs scales/crops to 1344×768 with <code>up3</code>; MiniMax adapts to 1344×768 with references; TaoMate-RefVSR runs directly on 480p at 3× scale with references), and video encoding. The TaoMate-RefVSR samples in this section use experimental checkpoint <code>step2900_raw</code> (2 Euler steps, &sigma;&nbsp;=&nbsp;0.5, seed&nbsp;42); outputs from the public release checkpoint on Hugging Face may differ slightly.</p>
+    </div>
+  </section>
+
   <section class="collection" id="collection" aria-labelledby="galleryHeading">
     <div class="wrap">
       <div class="gallery-heading"><h2 id="galleryHeading">Demos</h2><span id="caseCount"></span><button id="copyPicks" type="button" hidden>Copy shortlist</button></div>
-      <div class="gallery-tools" hidden><div class="filter" id="filters" aria-label="Gallery views"></div><div class="facets" hidden><label>Frame <select id="frameFilter"><option value="">All formats</option><option value="wide">Horizontal</option><option value="tall">Vertical</option></select></label><label hidden>Input <select id="sizeFilter"><option value="">All sizes</option><option value="480">480p</option><option value="768">768p</option></select></label></div></div>
+      <div class="gallery-tools"><div class="filter" id="filters" aria-label="Gallery views"></div><div class="facets" hidden><label>Frame <select id="frameFilter"><option value="">All formats</option><option value="wide">Horizontal</option><option value="tall">Vertical</option></select></label><label hidden>Input <select id="sizeFilter"><option value="">All sizes</option><option value="480">480p</option><option value="768">768p</option></select></label></div></div>
       <p id="visibilityStatus" role="status"></p>
-      <p id="emptyPicks" hidden>Save a film from the library to add it to your shortlist.</p><textarea id="manualPicks" aria-label="Selected films to copy" readonly hidden></textarea>
+      <p id="emptyPicks" hidden>No films match this view.</p><textarea id="manualPicks" aria-label="Selected films to copy" readonly hidden></textarea>
       <div id="cards" class="cards"></div>
     </div>
   </section>
@@ -123,6 +258,6 @@
     <button type="button" id="teaserClose" autofocus>Close</button></div>
   <div class="lightbox-scroll"><img id="teaserLargeImage" alt=""></div>
 </dialog>
-<footer id="projects"><div class="wrap footer-row"><div><strong>TaoMate-RefVSR</strong><p><a href="#authors">Project authors</a></p></div><nav><a href="https://taoliveaigc.github.io/TaoMate/" target="_blank" rel="noopener">TaoMate</a><a href="https://taoliveaigc.github.io/TaoMate-FVSR/" target="_blank" rel="noopener">TaoMate-FVSR</a><a href="https://taoliveaigc.github.io/TaoMate-HD/" target="_blank" rel="noopener">TaoMate-HD</a></nav></div><div class="wrap"><p class="usage-notice">For academic research and demonstration purposes only. No commercial use. All brands and materials belong to their respective rights holders. If you believe any content infringes your rights, please contact us for removal.</p></div></footer>
+<footer id="projects"><div class="wrap footer-row"><div><strong>TaoMate-RefVSR</strong><p><a href="#authors">Project authors</a> · <a href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR" target="_blank" rel="noopener">GitHub</a> · <a href="https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR" target="_blank" rel="noopener">Hugging Face</a> · <a href="https://huggingface.co/spaces/hugging-apps/taomate-refvsr" target="_blank" rel="noopener">Online Demo</a></p></div><nav><a href="https://taoliveaigc.github.io/TaoMate/" target="_blank" rel="noopener">TaoMate</a><a href="https://taoliveaigc.github.io/TaoMate-FVSR/" target="_blank" rel="noopener">TaoMate-FVSR</a><a href="https://taoliveaigc.github.io/TaoMate-HD/" target="_blank" rel="noopener">TaoMate-HD</a></nav></div><div class="wrap"><p class="usage-notice">For academic research and demonstration purposes only. No commercial use. All brands and materials belong to their respective rights holders. If you believe any content infringes your rights, please contact us for removal.</p></div></footer>
 </body>
 </html>

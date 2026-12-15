@@ -11,19 +11,25 @@
   const featuredCases = ['terracotta-handwash', 'brick-pattern-lr64'];
   const figureTitle = 'TaoMate-RefVSR: Reference-Based Two-Step Video Super-Resolution';
 
+  function openCustom(src, alt, title) {
+    if (lightbox.open) lightbox.close();
+    large.src = src;
+    large.alt = alt || '';
+    get('teaserImageTitle').textContent = title || figureTitle;
+    lightbox.classList.remove('actual-size');
+    zoom.setAttribute('aria-pressed', 'false');
+    lightbox.showModal();
+    lightbox.querySelector('.lightbox-scroll').scrollTo(0, 0);
+  }
+  window.openProjectLightbox = openCustom;
+
   function viewOverview() {
     if (figure.hidden || lightbox.open) return;
     if (!cover.currentSrc) {
       cover.addEventListener('load', viewOverview, {once: true});
       return;
     }
-    large.src = cover.currentSrc;
-    large.alt = cover.alt;
-    get('teaserImageTitle').textContent = figureTitle;
-    lightbox.classList.remove('actual-size');
-    zoom.setAttribute('aria-pressed', 'false');
-    lightbox.showModal();
-    lightbox.querySelector('.lightbox-scroll').scrollTo(0, 0);
+    openCustom(cover.currentSrc, cover.alt, figureTitle);
   }
 
   function syncVisibility() {
