@@ -72,7 +72,7 @@ Visit the [interactive gallery](https://taoliveaigc.github.io/TaoMate-RefVSR/#co
 Use Linux, Python 3.10+, NVIDIA GPUs, and a CUDA-enabled PyTorch installation. Install **FFmpeg and FFprobe** and make both available on `PATH`.
 
 ```bash
-git clone https://github.com/TaoLiveAIGC/TaoMate-RefVSR.git
+git clone --branch comfyui --single-branch https://github.com/TaoLiveAIGC/TaoMate-RefVSR.git
 cd TaoMate-RefVSR
 python -m venv .venv
 source .venv/bin/activate
@@ -108,7 +108,7 @@ The adapter and upsampler are released as a matched pair and retain their origin
 
 ## ComfyUI
 
-[Download the visual workflow](workflows/taomate_refvsr.json) · [API prompt](workflows/taomate_refvsr_api.json)
+[Download the visual workflow](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the workflow](workflows/taomate_refvsr.json) · [API prompt](workflows/taomate_refvsr_api.json) · [Download the node ZIP](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/archive/refs/heads/comfyui.zip)
 
 **Already have the public weights?** Reuse the same adapter and upsampler. Both files have the safetensors metadata tag `release=1550-raw`. The ComfyUI integration and both memory profiles use this existing release.
 
@@ -116,7 +116,12 @@ The repository doubles as a ComfyUI custom node. The example connects **Load Vid
 
 ### Install
 
-1. Use a recent ComfyUI on Linux with an NVIDIA GPU that supports native BF16. Start from the ComfyUI directory. Place this complete checkout in `custom_nodes/TaoMate-RefVSR` or link an existing checkout there.
+1. Use a recent ComfyUI on Linux with an NVIDIA GPU that supports native BF16. Install the **comfyui** branch from the ComfyUI directory. If you already have this branch, link that checkout instead. If you use the ZIP, extract it and rename its top-level folder to `TaoMate-RefVSR` under `custom_nodes`.
+
+```bash
+git clone --branch comfyui --single-branch https://github.com/TaoLiveAIGC/TaoMate-RefVSR.git custom_nodes/TaoMate-RefVSR
+```
+
 2. Install the inference dependencies in a separate environment to keep the pinned Transformers and Diffusers versions independent of other custom nodes. Use a CUDA-enabled PyTorch build supported by your card. Install FFmpeg and FFprobe on your path.
 
 ```bash
@@ -156,7 +161,7 @@ If you have the separate Tea example, copy its three input files into `ComfyUI/i
 
 ### Restore a clip
 
-1. Open `workflows/taomate_refvsr.json` in ComfyUI. Choose a source video and your stills. For the API example, place `input.mp4`, `ref1.png`, and `ref2.png` in the input directory or change the filenames, then send the JSON as the `prompt` field to `POST /prompt`.
+1. After installing the node, restart ComfyUI and drag `custom_nodes/TaoMate-RefVSR/workflows/taomate_refvsr.json` onto the canvas. Choose a source video and your stills. For the API example, place `input.mp4`, `ref1.png`, and `ref2.png` in the input directory or change the filenames, then send the JSON as the `prompt` field to `POST /prompt`.
 2. Connect zero to four individual images in order, starting at `reference_1`. They can have different sizes. Disconnect unused inputs and describe the role of each `<Picture N>` in the prompt. Optionally connect a matching opening frame to `hd_reference`. The same image may feed both sockets if appropriate.
 3. Use `scale=3` and `size=2560x1440` for an 854×480 landscape input. Use `scale=2` for 1280×720. For portrait clips swap the width and height. Clear `size` for the scaled input dimensions. This field controls a center crop on the padded canvas.
 4. Choose **balanced** and click **Run**. The example uses two Euler steps, sigma 0.5 and a fixed seed of 42. The node reports stage progress in ComfyUI. The console shows timing and peak CUDA memory. Save Video writes the result under `output/video/`. The runner outputs 24 fps and preserves source audio when present.
