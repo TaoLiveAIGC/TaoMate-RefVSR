@@ -177,7 +177,7 @@ Both profiles use native BF16 projections, the same LoRA, the same paired upsamp
 
 Tested with ComfyUI 0.49.0 (frontend 1.61.21), Linux, Python 3.12 and PyTorch 2.11.0+cu130. Each silent 854×480 clip used 121 frames at 24 fps, two or three ordered 4K images, the first image as an HD prefix, 3× scaling, a 2560×1440 center crop, two steps, sigma 0.5 and seed 42. All runs used the [public pair](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/tree/06dffdc041ee5db9aa867caa725a4ac5a6c92b70). Each job used one GPU. Device peaks include ComfyUI and CUDA overhead, sampled via `nvidia-smi` every 150 ms. Times include the worker startup, inference and Save Video.
 
-The following comparison used the same Tea clip, prompt and two references on separate RTX PRO 5000 Blackwell 72 GB cards in one Linux host. The last row is the current default. Across all three runs, the decoded YUV frames matched exactly for all 121 frames.
+The following comparison used the same Tea clip, prompt and two references on separate GPUs of the same model in one Linux host. The last row is the current default. Across all three runs, the decoded YUV frames matched exactly for all 121 frames.
 
 | Balanced implementation | Peak host RSS | Peak device use | Elapsed |
 | --- | ---: | ---: | ---: |
@@ -187,9 +187,9 @@ The following comparison used the same Tea clip, prompt and two references on se
 
 Host RSS sums ComfyUI and its child processes approximately every 0.22 seconds. It includes file-backed pages and can count shared pages more than once. The current run peaked during text and image encoding. The host had 480 GiB RAM. A 64 GB machine with a local SSD is a target for testing this example. Allow extra memory for other applications, larger clips and other nodes.
 
-The RTX runs used a PyTorch allocator limit of 22.05 GiB on a 72 GB GPU. We have yet to test physical 24 GB or 48 GB GPUs or a system with 64 GB RAM. Wall times vary with hardware, shared system load and filesystem caching. A single run per condition cannot establish a general speed difference.
+These runs used a PyTorch allocator limit of 22.05 GiB. The measurements do not establish minimum VRAM or system RAM requirements. Wall times vary with hardware, shared system load and filesystem caching. A single run per condition cannot establish a general speed difference.
 
-For context, earlier runs before these two changes measured 93.46 GiB in standard mode and 20.02 GiB in balanced mode on an NVIDIA H20 with the Tea clip. Four other clips (embroidery, felt, watch and ink bottles) used 19.62–20.15 GiB in the earlier balanced mode on RTX PRO 5000 Blackwell.
+For context, earlier runs before these two changes measured 93.46 GiB in standard mode and 20.02 GiB in balanced mode with the Tea clip on a different GPU. Four other clips (embroidery, felt, watch and ink bottles) used 19.62–20.15 GiB in the earlier balanced mode.
 
 ## Inference
 
@@ -280,7 +280,7 @@ python -m unittest discover -s tests -v
 
 CPU tests check the node and workflow, worker cancellation, loader and offload behavior, full-clip forward counts, reference/audio immutability, prefix time alignment, and media duration/padding. They do not measure restoration quality or replace a CUDA end-to-end run.
 
-End-to-end smoke tests passed on **8× RTX PRO 5000 72 GB** with the documented dependency versions: a 1-second clip without references and a 6-second clip with reference-image and HD-prefix conditioning, at 2× scale (256×256 output). The outputs retained 24/144 frames and audio, passed full decoding, and used exactly two full-clip forwards each. These are execution checks, not a 2K quality benchmark.
+End-to-end smoke tests passed on eight GPUs with the documented dependency versions. We tested a 1-second clip without references and a 6-second clip with reference-image and HD-prefix conditioning at 2× scale (256×256 output). The outputs retained all 24 and 144 frames respectively, preserved audio, passed full decoding and used exactly two full-clip forwards each. These tests check execution only.
 
 ## Paper / arXiv
 
