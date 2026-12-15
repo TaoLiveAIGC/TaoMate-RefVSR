@@ -80,7 +80,7 @@ pip install -U pip
 pip install -e .
 ```
 
-The CLI defaults to **8 GPUs** (`--tp 4 --ulysses 2`). For a single GPU, add `--low-vram` to either example below. This selects `--tp 1 --ulysses 1` and streams model blocks from host memory. For resident weights, set tensor parallelism (`--tp`) and sequence parallelism (`--ulysses`) explicitly so their product matches the GPU count. The [ComfyUI node](#comfyui) always uses one GPU.
+The CLI defaults to **8 GPUs** (`--tp 4 --ulysses 2`). For a single GPU, add `--low-vram` to either example below. This selects `--tp 1 --ulysses 1` and streams model blocks from host memory. For resident weights, set tensor parallelism (`--tp`) and sequence parallelism (`--ulysses`) explicitly so their product matches the GPU count. The [ComfyUI node](#comfyui) always uses one GPU. Single-GPU jobs run directly in Python and skip NCCL process-group initialization. Multi-GPU jobs still use torchrun and NCCL.
 
 ## Model Weights
 
@@ -116,7 +116,7 @@ The repository doubles as a ComfyUI custom node. The example connects **Load Vid
 
 ### Install
 
-1. Use a recent ComfyUI on Linux with an NVIDIA GPU. Start from the ComfyUI directory. Place this complete checkout in `custom_nodes/TaoMate-RefVSR` or link an existing checkout there.
+1. Use a recent ComfyUI on Linux with an NVIDIA GPU that supports native BF16. Start from the ComfyUI directory. Place this complete checkout in `custom_nodes/TaoMate-RefVSR` or link an existing checkout there.
 2. Install the inference dependencies in a separate environment to keep the pinned Transformers and Diffusers versions independent of other custom nodes. Use a CUDA-enabled PyTorch build supported by your card. Install FFmpeg and FFprobe on your path.
 
 ```bash
@@ -138,6 +138,22 @@ python main.py --disable-cuda-malloc --disable-dynamic-vram
 
 Set the variables in the shell or launcher that starts ComfyUI. If both environments already use compatible packages, omit `TAOMATE_PYTHON` to run the worker with the ComfyUI interpreter. The flags above reproduce the tested allocator configuration. Allow local GPU memory to be released before starting another large job.
 
+### Check a single-GPU installation
+
+From the ComfyUI directory, run the [preflight](tools/verify_single_gpu.py) in the same environment as the server. It checks the worker dependencies, CUDA, native BF16, FFmpeg with libx264, FFprobe, local H3 files and the public adapter and upsampler headers. It does not start inference or measure how much memory a given video will need.
+
+```bash
+python custom_nodes/TaoMate-RefVSR/tools/verify_single_gpu.py --comfy-root .
+```
+
+**Windows Portable is experimental.** Windows CUDA inference and cancellation still need a hardware test. The single-GPU path handles UTF-8 paths, isolated Python imports and worker cleanup. The H3 VAEs still import PyTorch distributed types. Use a CUDA-enabled PyTorch build that provides them. If the Portable Python lacks the inference dependencies, set `TAOMATE_PYTHON` to an absolute path to a separate CUDA Python interpreter with this project installed. Use the same environment variables when launching ComfyUI. Run this offline check in PowerShell from the Portable root.
+
+```powershell
+.\python_embeded\python.exe -s -X utf8 .\ComfyUI\custom_nodes\TaoMate-RefVSR\tools\verify_single_gpu.py --comfy-root .
+```
+
+If you have the separate Tea example, copy its three input files into `ComfyUI/input`. Start ComfyUI, then append `--workflow /path/to/Tea_API.json --port 8188 --run` to the check command. This mode accepts only the original Tea graph and inputs. It submits one job to the local server, reports cache hits and checks all 121 frames of the saved MP4. For other clips, use the node directly.
+
 ### Restore a clip
 
 1. Open `workflows/taomate_refvsr.json` in ComfyUI. Choose a source video and your stills. For the API example, place `input.mp4`, `ref1.png`, and `ref2.png` in the input directory or change the filenames, then send the JSON as the `prompt` field to `POST /prompt`.
@@ -147,7 +163,7 @@ Set the variables in the shell or launcher that starts ComfyUI. If both environm
 
 | Profile | CLI equivalent | How it uses memory |
 | --- | --- | --- |
-| **balanced** (node default) | `--low-vram` | Streams Qwen and DiT blocks from CPU to GPU. Splits token-wise projections, rotary embeddings and feed-forward layers into smaller batches. |
+| **balanced** (node default) | `--low-vram` | Streams Qwen and DiT blocks from CPU to GPU. Computes each main block's AdaLN projections for all steps in one visit. Reorders QKV weights on the GPU. Splits token-wise projections, rotary embeddings and feed-forward layers into smaller batches. |
 | **standard** | `--tp 1 --ulysses 1` | Keeps the active model's weights on the GPU. Requires a high-memory card. |
 
 Both profiles use native BF16 projections, the same LoRA, the same paired upsampler and full-sequence attention at every step. The node launches a local inference process for each uncached run and returns the compressed video. Model loading is included in the run time. Use local SSD storage and allow room for memory-mapped weights, decoded frames and CPU video assembly. Longer clips and larger frames still increase attention cost, RAM, scratch space and VRAM. There is no fixed memory ceiling or automatic time-window fallback.
@@ -156,13 +172,19 @@ Both profiles use native BF16 projections, the same LoRA, the same paired upsamp
 
 Tested with ComfyUI 0.49.0 (frontend 1.61.21), Linux, Python 3.12 and PyTorch 2.11.0+cu130. Each silent 854×480 clip used 121 frames at 24 fps, two or three ordered 4K images, the first image as an HD prefix, 3× scaling, a 2560×1440 center crop, two steps, sigma 0.5 and seed 42. All runs used the [public pair](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/tree/06dffdc041ee5db9aa867caa725a4ac5a6c92b70). Each job used one GPU. Device peaks include ComfyUI and CUDA overhead, sampled via `nvidia-smi` every 150 ms. Times include the worker startup, inference and Save Video.
 
-| Profile | One GPU | Clip | Sampled device peak | Elapsed |
-| --- | --- | --- | ---: | ---: |
-| standard | NVIDIA H20 | Tea tin | 93.46 GiB | 20 min 03 s |
-| balanced | NVIDIA H20 | Tea tin | 20.02 GiB | 20 min 10 s |
-| balanced | RTX PRO 5000 Blackwell 72 GB | Embroidery, felt, watch, ink bottles | 19.62–20.15 GiB | 10 min 02 s – 10 min 22 s |
+The following comparison used the same Tea clip, prompt and two references on separate RTX PRO 5000 Blackwell 72 GB cards in one Linux host. The last row is the current default. Across all three runs, the decoded YUV frames matched exactly for all 121 frames.
 
-The RTX runs used a PyTorch allocator limit of 22.05 GiB on a 72 GB GPU. Physical 24 GB and 48 GB cards have not been tested. The inference worker reached about 77 GiB of host RSS, including file-backed mappings. We recommend 96 GiB or more system RAM and a local SSD. The minimum system memory requirement has yet to be measured. Wall times vary with hardware, shared system load and filesystem caching. A single run per condition cannot establish a general speed difference.
+| Balanced implementation | Peak host RSS | Peak device use | Elapsed |
+| --- | ---: | ---: | ---: |
+| Previous worker with torchrun | 78.77 GiB | 20.01 GiB | 607.67 s |
+| Direct single-GPU worker | 77.94 GiB | 19.14 GiB | 600.59 s |
+| **Direct worker with AdaLN precomputation and GPU QKV reordering** | **50.23 GiB** | **19.20 GiB** | **599.66 s** |
+
+Host RSS sums ComfyUI and its child processes approximately every 0.22 seconds. It includes file-backed pages and can count shared pages more than once. The current run peaked during text and image encoding. The host had 480 GiB RAM. A 64 GB machine with a local SSD is a target for testing this example. Allow extra memory for other applications, larger clips and other nodes.
+
+The RTX runs used a PyTorch allocator limit of 22.05 GiB on a 72 GB GPU. We have yet to test physical 24 GB or 48 GB GPUs or a system with 64 GB RAM. Wall times vary with hardware, shared system load and filesystem caching. A single run per condition cannot establish a general speed difference.
+
+For context, earlier runs before these two changes measured 93.46 GiB in standard mode and 20.02 GiB in balanced mode on an NVIDIA H20 with the Tea clip. Four other clips (embroidery, felt, watch and ink bottles) used 19.62–20.15 GiB in the earlier balanced mode on RTX PRO 5000 Blackwell.
 
 ## Inference
 
