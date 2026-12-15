@@ -136,7 +136,7 @@ def _text(pipe, prompt, images):
 
 @torch.inference_mode()
 def encode_conditions(model_root, media, prompt, reference_images, hd_reference, *, device, seed=42,
-                      context=None):
+                      context=None, on_stage_end=None):
     """Return CPU conditions for the full-clip H3 denoiser on every rank."""
     device = torch.device(device)
     if device.type != "cuda":
@@ -192,6 +192,8 @@ def encode_conditions(model_root, media, prompt, reference_images, hd_reference,
         del codec, waveform
         gc.collect()
         torch.cuda.empty_cache()
+        if on_stage_end is not None:
+            on_stage_end("VAE conditioning")
         if rank == 0:
             print("Loading the text encoder and encoding the prompt", flush=True)
         pipe = _pipeline(model_root, device, context)

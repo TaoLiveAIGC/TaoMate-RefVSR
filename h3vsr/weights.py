@@ -48,6 +48,10 @@ class _InferenceLoRA(nn.Module):
         if self.row_parallel and self.base.tp_size > 1:
             delta = tp_all_reduce(delta, context=self.base.parallel_context)
         # The released adapters use alpha=rank=128.
+        # Both projections already return fresh tensors. Reuse one in inference
+        # to avoid a third full-sequence allocation (especially the MLP gate).
+        if torch.is_inference_mode_enabled():
+            return base_output.add_(delta)
         return base_output + delta
 
 
