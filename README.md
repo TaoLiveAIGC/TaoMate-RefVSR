@@ -14,7 +14,7 @@ Built on **H3-Ref2VA** by the [TaoLiveAIGC Team](https://github.com/TaoLiveAIGC)
 
 [![Project Page & Demos](https://img.shields.io/badge/Project%20Page-Interactive%20Demos-blue)](https://taoliveaigc.github.io/TaoMate-RefVSR/)
 [![Model Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Weights-yellow)](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR)
-[![Online Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Online%20Demo-HF%20Space-2ea043)](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)
+[![Try online with the ZeroGPU guide](https://img.shields.io/badge/Try%20Online-ZeroGPU%20Guide-2ea043)](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/zerogpu/)
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-Single_GPU-187968)](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui)
 [![Baseline Comparisons](https://img.shields.io/badge/Comparisons-NVIDIA%20IC%20vs%20MiniMax%20vs%201550-153c30)](https://taoliveaigc.github.io/TaoMate-RefVSR/#compare-1550)
 [![arXiv: Coming soon](https://img.shields.io/badge/arXiv-Coming%20soon-red)](#paper-arxiv)
@@ -45,9 +45,11 @@ The tea example includes two reference photos, an HD opening frame and a prompt 
 
 ## Try Online (Zero Setup)
 
-Want to test TaoMate-RefVSR without downloading weights or setting up multi-GPU hardware? Try the live single-GPU Gradio demo hosted on Hugging Face Spaces:
+1. Open the [**tea box guide**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/zerogpu/), unzip the sample pack and copy the prompt.
+2. Sign in to Hugging Face and open the [**ZeroGPU Space**](https://huggingface.co/spaces/hugging-apps/taomate-refvsr). Upload the video and both photos in the order shown. Use the front photo again for **HD opening frame**.
+3. In **Advanced settings**, start with **1 second** (default 2, maximum 3). Leave **Euler steps** at **2** and click **Restore 2×**.
 
-👉 **[Launch TaoMate-RefVSR on Hugging Face Spaces](https://huggingface.co/spaces/hugging-apps/taomate-refvsr)** *(community/HF-hosted ZeroGPU demo running our native `h3vsr` inference code)*.
+If you hit your daily ZeroGPU limit, [view the tea box (1 s) and watch (2 s) results](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/zerogpu/). The Space upscaled both clips from 854 × 480 to 1708 × 960 at 24 fps.
 
 ## Run locally in ComfyUI
 
@@ -55,7 +57,7 @@ Want to test TaoMate-RefVSR without downloading weights or setting up multi-GPU 
 
 The ZIP contains no weights. Reuse a matching original H3 Ref2VA directory and add the [RefVSR weights and config](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR/tree/main) (3.86 GB). A fresh base download adds about 144 GB. The browser demo previews up to 3 seconds at 2×, while the local tea example uses 3×.
 
-[Install the node](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Comfy Registry listing](https://registry.comfy.org/nodes/taomate-refvsr) · [Download the workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the API example](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr_api.json)
+[Install from the `comfyui` branch](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) · [Registry review for v0.1.0](https://github.com/Comfy-Org/registry-backend/issues/395) · [Download the workflow JSON](https://raw.githubusercontent.com/TaoLiveAIGC/TaoMate-RefVSR/comfyui/workflows/taomate_refvsr.json) · [View the API example](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/comfyui/workflows/taomate_refvsr_api.json)
 
 Install the `comfyui` branch under `custom_nodes`, follow the setup guide, then restart ComfyUI and drag the workflow onto the canvas. Connect a video and up to four reference images. The default **balanced** profile uses the existing MiniMax-H3 Ref2VA base, TaoMate adapter and paired upsampler.
 
