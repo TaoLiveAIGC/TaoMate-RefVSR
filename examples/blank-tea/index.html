@@ -16,7 +16,10 @@
   </header>
   <main>
     <h1><span data-zh="空白茶盒上能出现">Can a reference put words on a </span><em data-zh="参考图里的字吗？">blank box?</em></h1>
-    <p class="lead" data-zh="看 A、B 两栏，你能读出茶名、英文单词和底部的小字批号吗？">Look at A and B. Can you read the tea name, the English word and the tiny batch code?</p>
+    <p class="lead">
+      <strong data-zh="768p 和 480p 都没能把 A 或 B 的标签文字复制到茶盒上。">Neither reference produced a readable label at 768p or 480p.</strong>
+      <span data-zh="本次只测了一段视频和一个随机种子（42）。">We tested one clip with one seed (42).</span>
+    </p>
     <figure>
       <div class="resolution" hidden>
         <div role="group" aria-label="Input resolution" data-zh-label="输入分辨率">
@@ -62,9 +65,10 @@
         <a data-file href="comparison.mp4" data-zh="打开对比视频 ↗">Open MP4 ↗</a>
       </figcaption>
     </figure>
-    <details id="labels">
-      <summary data-zh="展开参考图，核对你读到的字">Reveal the labels and check your reading</summary>
-      <p data-zh="A 和 B 只改了三处文字。逐像素比对确认，三个标签区外的像素完全一致。点击图片可查看原图。">A and B differ only in the three printed fields. We checked every pixel outside those areas and found no differences. Open any image at full size.</p>
+    <p class="finding" data-zh="主实验共 6 段输出，每段 124 帧。OCR 检查了全部 744 帧的茶名、英文单词和批号区域，都没检出文字。人工抽看静帧也没看到可读的字。">We checked the tea name, English word and batch code regions in all 744 frames across the six main outputs (6 × 124). OCR detected no text. We also saw no legible text in the stills we inspected.</p>
+    <section id="labels">
+      <h2 data-zh="两版标签分别写了什么？">The two labels we tried</h2>
+      <p data-zh="A 和 B 只换了茶名、英文单词和批号。逐像素核对后，三处文字区域外的图像完全一致。点击可查看原图。">We changed the tea name, English word and batch code. Every pixel outside those three areas was identical in A and B. Tap an image to see it at full size.</p>
       <div class="labels">
         <a href="blank.png">
           <img src="blank.png" width="1672" height="941" loading="lazy" alt="">
@@ -82,9 +86,31 @@
           <span lang="zh">茉莉绿茶</span> · CLOUD · P3X-86
         </a>
       </div>
-    </details>
+    </section>
+    <section id="checks">
+      <h2 data-zh="两组 480p 补测">Two more tests at 480p</h2>
+      <div class="methods">
+        <div>
+          <h3 data-zh="把 σ 从 0.5 提到 0.8">Raising σ from 0.5 to 0.8</h3>
+          <p data-zh="无参考图时，四瓣花变成了四角星，山也变蓝了。加上 A 或 B 后，花形和山色都更接近原画，但两版标签上的字都没出现。">Without a reference, the four-petal flower became a four-pointed star and the hills turned blue. With A or B, the flower shape and hill colors looked closer to the original artwork. Neither label appeared.</p>
+          <a href="480/sigma-08/comparison.mp4" data-zh="对比无参考图、A 和 B ↗">Compare no reference, A and B ↗</a>
+        </div>
+        <div>
+          <h3 data-zh="同一张图也用作高清首帧条件">Adding an HD first-frame condition</h3>
+          <p data-zh="σ 取 0.5。A、B 各跑一次，每张图既作普通参考，也用作高清首帧条件。我们没有把图贴进原视频。两次输出都没出现标签文字。">At σ = 0.5, we used each image both as the regular reference and as an HD first-frame condition. We did not paste either image into the video. Neither run reproduced the lettering.</p>
+          <div class="clips">
+            <a href="480/hd/A.mp4" data-zh="查看 A 的输出 ↗">Watch output A ↗</a>
+            <a href="480/hd/B.mp4" data-zh="查看 B 的输出 ↗">Watch output B ↗</a>
+          </div>
+        </div>
+      </div>
+      <p class="context">
+        <a href="../tea-1550/#test" data-zh="另一个茶盒案例 ↗">Earlier tea box example ↗</a>
+        <span data-zh="那段输入里还能辨认出部分笔画。镜头和设置都不同，两个案例不能作严格配对比较。">Some strokes were still visible in that input. The shot and settings differed, so the two examples do not form a matched comparison.</span>
+      </p>
+    </section>
     <section>
-      <h2 data-zh="实验方法">How we ran the test</h2>
+      <h2 data-zh="主实验方法">How we ran the main test</h2>
       <div class="methods">
         <div>
           <h3 data-zh="生成无字底片">Making the blank clip</h3>

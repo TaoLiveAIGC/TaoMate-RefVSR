@@ -29,9 +29,9 @@ body {
   padding-bottom: 48px;
 }
 h1,h2,h3,p,figure { margin: 0 }
-a,button,summary { color: inherit; cursor: pointer }
+a,button { color: inherit; cursor: pointer }
 a { text-underline-offset: .22em; font-weight: 600 }
-a:hover,summary:hover { color: var(--accent) }
+a:hover { color: var(--accent) }
 :focus-visible { outline: 3px solid #da5320; outline-offset: 3px }
 header,.brand,.tools,.transport,.stepper,.views,figcaption,.files {
   display: flex;
@@ -58,6 +58,7 @@ h1 em { font: italic 1.15em/1 Instrument, Georgia, serif; letter-spacing: -.025e
 :lang(zh) h1 { line-height: 1.2; letter-spacing: -.045em }
 :lang(zh) h1 em { font: inherit }
 .lead { color: var(--quiet); text-wrap: pretty }
+.lead strong { color: var(--ink); font-weight: 670 }
 .resolution {
   display: flex;
   align-items: center;
@@ -131,10 +132,9 @@ figcaption {
   flex-wrap: wrap;
 }
 figcaption a { white-space: nowrap }
-details { margin-top: 24px; border-block: 1px solid var(--line) }
-summary { padding: 20px 2px; font-weight: 650; font-size: 19px; line-height: 1.3; letter-spacing: -.02em }
-summary::marker { color: var(--accent) }
-details > p,.methods p,.labels a { color: var(--quiet) }
+.finding { margin-top: 20px; padding-left: 14px; border-left: 2px solid var(--accent); text-wrap: pretty }
+#labels,#checks { border-top: 1px solid var(--line); padding-top: 26px }
+#labels > p,.methods p,.labels a,.context { color: var(--quiet) }
 .labels,.methods { display: grid; gap: 18px }
 .labels { grid-template-columns: repeat(3, minmax(0,1fr)); margin: 18px 0 24px }
 .labels img { display: block; width: 100%; height: auto; border-radius: 8px }
@@ -145,8 +145,13 @@ section,footer { margin-top: 32px }
 h2 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 580; letter-spacing: -.04em; margin-bottom: 14px; line-height: 1.15 }
 h3 { font-size: 18px; font-weight: 660; letter-spacing: -.025em }
 .methods { grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 6% }
-.methods p { margin: 5px 0 8px }
+.methods > div { display: flex; flex-direction: column; align-items: flex-start }
+.methods p { flex: 1; margin: 5px 0 8px }
 .methods a,.files a { font-size: 15px }
+.clips { display: flex; flex-wrap: wrap; gap: 4px 18px }
+.context { margin-top: 20px; padding-left: 14px; border-left: 2px solid var(--line); font-size: 15px }
+.context a { margin-right: 6px; color: var(--ink) }
+.context a:hover { color: var(--accent) }
 .params { padding: 14px 0; border-block: 1px solid var(--line); color: var(--quiet); margin-top: 22px; font-size: 14px }
 .files { flex-wrap: wrap; gap: 10px 24px }
 .files a:last-child { margin-left: auto }
@@ -171,6 +176,9 @@ h3 { font-size: 18px; font-weight: 660; letter-spacing: -.025em }
   .views button { flex: 1 0 auto; padding-inline: 8px }
   .tools button { min-height: 44px }
   .labels,.methods { grid-template-columns: 1fr }
+  .methods { row-gap: 22px }
+  .methods a { display: inline-block; padding-block: 6px }
+  .context a { display: block; margin-bottom: 5px }
   .labels strong { margin-top: 5px }
   .files a:last-child { margin-left: 0 }
   .files a,.resources a { padding-block: 6px }
