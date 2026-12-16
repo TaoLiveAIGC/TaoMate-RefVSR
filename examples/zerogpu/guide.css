@@ -99,7 +99,7 @@ footer a {color:var(--ink);font-weight:600}
   figcaption {font-size:11px;gap:5px 9px;margin-top:10px}
   figcaption a {font-size:12px}
   .actions {gap:10px}
-  .actions a {flex:1 1 auto;font-size:14px;padding:10px;gap:5px}
+  .actions > a {flex:1 1 auto;font-size:14px;padding:10px;gap:5px}
   dt {font-size:14px;overflow-wrap:anywhere}
   dd {font-size:13px}
   h3 {font-size:19px}

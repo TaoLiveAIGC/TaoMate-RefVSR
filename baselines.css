@@ -149,6 +149,7 @@
 }
 .release-motion .release-tools, #comparisonsHeading + .release-tools { margin-top: 14px; }
 .release-more { justify-content: space-between; border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 18px; }
+.release-more > p { flex-basis: 100%; }
 @media (max-width: 780px) {
   .release-motion { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .release-comparison .baselines-header { margin-bottom: 15px; }
