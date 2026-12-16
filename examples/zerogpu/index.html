@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <title>Try TaoMate-RefVSR on Hugging Face ZeroGPU</title>
+  <meta name="description" content="See two actual 2× video upscales from the TaoMate-RefVSR Space. Download the tea clip and reference images, copy the prompt and try it on Hugging Face.">
+  <link rel="icon" href="../../taomate.svg">
+  <link rel="stylesheet" href="guide.css">
+  <script src="guide.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../../"><img src="../../taomate.svg" alt="" width="29" height="29">TaoMate<span>RefVSR</span></a>
+    <nav>
+      <a class="quiet" href="#setup" data-zh="试跑步骤">Instructions</a>
+      <a id="language" href="?lang=zh" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="headline">
+      <div class="lead">
+        <p class="eyebrow">Hugging Face · ZeroGPU</p>
+        <h1 id="headline"><span data-zh="在浏览器里">Try 2× upscaling</span> <em data-zh="把视频放大两倍">in your browser</em></h1>
+        <p class="summary" data-zh="把一段 480p 视频和两张茶盒参考图交给 TaoMate-RefVSR。你可以先看在线实测结果，再用相同素材试跑，无需下载模型。">Start with a 480p clip and two photos of the tea box. Preview the actual Space output, then try the same files without downloading model weights.</p>
+      </div>
+
+      <figure>
+        <div class="selector">
+          <button type="button" data-clip="tea" aria-pressed="true" aria-controls="preview" data-zh="茶盒 · 1 秒">Tea box · 1 s</button>
+          <button type="button" data-clip="watch" aria-pressed="false" aria-controls="preview" data-zh="腕表 · 2 秒">Watch · 2 s</button>
+        </div>
+        <video id="preview" width="1708" height="960" src="tea.mp4" preload="auto" muted playsinline controls loop aria-label="TaoMate-RefVSR 2×"></video>
+        <figcaption>
+          <span>854×480 → 1708×960</span>
+          <span>24 fps</span>
+          <a id="original" href="tea.mp4" download><span data-zh="下载原结果">Save output</span> ↓</a>
+        </figcaption>
+        <noscript><a href="watch.mp4">View the 2 s watch result</a></noscript>
+      </figure>
+
+      <div class="actions">
+        <a class="button primary" href="https://huggingface.co/spaces/hugging-apps/taomate-refvsr" target="_blank" rel="noopener"><span data-zh="打开 Hugging Face Space">Open HF Space</span> ↗</a>
+        <a class="button" href="#setup"><span data-zh="试跑茶盒">Try the tea box</span> ↓</a>
+        <p data-zh="在 Hugging Face 登录后运行。播放本页的两段视频不会消耗 GPU 额度。">Sign in on Hugging Face to run the model. Playing either preview here uses no GPU quota.</p>
+      </div>
+    </section>
+
+    <section id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title" data-zh="用这套素材跑出第一秒">Recreate the first second</h2>
+      <div class="steps">
+        <section>
+          <h3><span>01</span> <span data-zh="准备茶盒素材">Get the tea box files</span></h3>
+          <p data-zh="解压后打开 input 文件夹。网页只用里面的三个文件，可以跳过 ComfyUI 工作流。">Unzip the example and open the input folder. You only need the three files in it. Skip the ComfyUI workflows for this run.</p>
+          <a class="button" href="../tea-1550/Tea-1550-ComfyUI.zip" download><span data-zh="下载茶盒 ZIP · 18 MiB">Download ZIP · 18 MiB</span> ↓</a>
+        </section>
+        <section>
+          <h3><span>02</span> <span data-zh="复制原始提示词">Copy the tea prompt</span></h3>
+          <p data-zh="粘贴到 Space 的 Prompt 栏。原文描述了整段五秒镜头，也包含包装文字。下方时长设置决定实际处理的长度。">Paste this into Prompt in the Space. It describes all five seconds and includes the label text. The duration setting selects the part to restore.</p>
+          <button type="button" id="copy" class="button primary" data-zh="复制茶盒提示词">Copy tea prompt</button>
+          <span id="status" role="status"></span>
+          <details id="manual">
+            <summary data-zh="查看全文或手动复制">Read or copy manually</summary>
+            <textarea id="prompt" readonly aria-label="Prompt" rows="10" spellcheck="false">subject_definitions:
+&lt;Subject 1&gt;: a single rectangular deep green osmanthus oolong tea box. &lt;Picture 1&gt; shows its front face and the scene. &lt;Picture 2&gt; shows only the narrow right face of the very same box.
+
+summary:
+[reference generation] Restore the existing continuous five-second product shot of &lt;Subject 1&gt; on the wooden table. Match the original framing, camera push, hand, movement, shadows and focus at each frame.
+
+retention_analysis:
+&lt;Picture 1&gt; supplies the tea box front, subtle paper fibers, embossed gold flower, miniature tea garden, blossoms, typography, white cup at left and warm window light. &lt;Picture 2&gt; supplies the right panel only. Keep both panels firmly attached along the real folding edge. Retain every occlusion from the video. Each printed line follows its own face in perspective.
+
+detailed_description:
+Initially the front faces the camera. A thin gold diamond encloses a flower of four petals with a single dot at its center and a short horizontal gold stroke on either side of the diamond. Print the following nine lines exactly as in &lt;Picture 1&gt;, from top to bottom, retaining character size, spacing, case, punctuation and units. Between the second and third lines is a golden sun above fine terraced tea fields with a flowering osmanthus sprig, leaf veins and tiny stamens. The last line is a small gold lot code. The quotation marks are delimiters.
+"桂花乌龙"
+"OSMANTHUS OOLONG"
+"金桂入茶，花香清甜"
+"配料：乌龙茶、桂花"
+"避光密封，置于阴凉干燥处"
+"Oolong tea &amp; osmanthus"
+"Keep sealed in a cool, dry place."
+"净含量 24 g（3 g × 8 袋）"
+"LOT G07 / 02"
+As the hand turns the box, the front narrows toward screen left and the right panel comes into view. Preserve the source reflections and foreshortening. As the hand leaves, show the right face according to &lt;Picture 2&gt;. Keep its ten printed lines in this order:
+"冲泡指南"
+"BREWING GUIDE"
+"01　投茶 3 g"
+"One tea bag"
+"02　注水 200 mL"
+"Water at 90°C"
+"03　静置 2 分钟"
+"Steep for 2 min"
+"可根据口味调整时间"
+"Adjust to taste."
+Step 01 has a golden tea sachet and tag. Step 02 shows a pouring kettle with two separate drops below its spout. Step 03 shows a round timer with fine tick marks and one hand pointing diagonally up to the right. Keep the gold separators, two orange blossoms and leaves at the bottom. All marks are ink on the box, confined to the visible surfaces. No captions or overlays.
+
+overall_soundscape:
+Preserve the silent source.
+
+non_diegetic_music:
+None.</textarea>
+          </details>
+        </section>
+        <section>
+          <h3><span>03</span> <span data-zh="上传到 Space">Upload to the Space</span></h3>
+          <dl>
+            <div><dt>Low-resolution video</dt><dd>A_input.mp4</dd></div>
+            <div><dt>Reference &lt;Picture 1&gt;</dt><dd>A_ref1.png</dd></div>
+            <div><dt>Reference &lt;Picture 2&gt;</dt><dd>A_ref2.png</dd></div>
+            <div><dt>HD opening frame</dt><dd>A_ref1.png</dd></div>
+          </dl>
+          <p data-zh="正面图 A_ref1.png 需上传两次，分别用于第一张参考图和高清开场。">Use the front view twice, once as the first reference and again as the HD opening frame.</p>
+        </section>
+        <section>
+          <h3><span>04</span> <span data-zh="展开 Advanced settings">Open Advanced settings</span></h3>
+          <dl>
+            <div><dt>Seconds of the clip to restore</dt><dd>1</dd></div>
+            <div><dt>Euler steps</dt><dd>2</dd></div>
+            <div><dt>Initial noise strength (sigma)</dt><dd>0.5</dd></div>
+            <div><dt>Seed</dt><dd>42</dd></div>
+          </dl>
+          <p><span data-zh="等所有文件上传完毕，再点">When all uploads finish, click</span> <strong>Restore 2×</strong><span data-zh="。用这组设置，我们得到了 24 帧。">. Our tea run returned 24 frames.</span></p>
+        </section>
+      </div>
+      <aside>
+        <h3 data-zh="免费额度用完了？">Out of free GPU time?</h3>
+        <p data-zh="这次用登录的免费账号跑通了两秒腕表和一秒茶盒，第三次尝试时遇到了每日额度限制。实际次数和排队时间会变化。遇到额度提示，可待额度重置后再试。">We ran the two-second watch clip and the one-second tea clip on a signed-in free account. Our third attempt hit the daily limit. Run counts and queue times vary. If you see a quota warning, wait for the reset.</p>
+        <a href="https://huggingface.co/docs/hub/spaces-zerogpu#usage-tiers" target="_blank" rel="noopener"><span data-zh="了解 ZeroGPU 额度">ZeroGPU quotas</span> ↗</a>
+      </aside>
+    </section>
+    <footer>
+      <p data-zh="AI 生成的样片，仅供非商业研究与演示。Space 以 2× 处理开头最多 3 秒。完整茶盒示例在本地以 3× 运行。">AI-generated examples for non-commercial research and demonstration. The Space upscales up to the first three seconds at 2×. The full tea clip uses the local 3× workflow.</p>
+      <a href="../tea-1550/" id="full"><span data-zh="查看完整茶盒对照">Explore the full tea example</span> →</a>
+    </footer>
+  </main>
+</body>
+</html>
