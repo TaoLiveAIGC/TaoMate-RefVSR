@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can a reference put words on a blank box? · TaoMate-RefVSR</title>
+  <meta name="description" content="Inspect a controlled video super-resolution test with one blank tea carton, a no-reference control and two different printed labels.">
+  <link rel="icon" href="../../taomate.svg">
+  <link rel="stylesheet" href="study.css">
+  <script defer src="study.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../../"><img src="../../taomate.svg" width="30" height="30" alt="">TaoMate-RefVSR</a>
+    <a id="language" lang="zh" href="?lang=zh">中文</a>
+  </header>
+  <main>
+    <h1><span data-zh="空白茶盒上能出现">Can a reference put words on a </span><em data-zh="参考图里的字吗？">blank box?</em></h1>
+    <p class="lead" data-zh="看 A、B 两栏，你能读出茶名、英文单词和底部的小字批号吗？">Look at A and B. Can you read the tea name, the English word and the tiny batch code?</p>
+    <figure>
+      <div class="resolution" hidden>
+        <div role="group" aria-label="Input resolution" data-zh-label="输入分辨率">
+          <button data-size="768" data-dimensions="1344×768 → 2688×1536" aria-pressed="true">768p</button>
+          <button data-size="480" data-dimensions="840×480 → 1680×960" aria-pressed="false">480p</button>
+        </div>
+        <div class="specs">
+          <span id="dimensions">1344×768 → 2688×1536</span>
+          <span data-zh="124 帧 · 24 fps">124 frames · 24 fps</span>
+        </div>
+      </div>
+      <div id="stage">
+        <video controls muted playsinline preload="metadata" poster="poster.jpg" src="comparison.mp4"
+               aria-label="Input, no reference, reference A, reference B" aria-describedby="order"
+               data-zh-label="输入、无参考图、参考图 A、参考图 B"
+               data-fps="24"></video>
+      </div>
+      <p id="error" hidden data-zh="播放器无法载入这段视频，请直接打开下方的 MP4 文件。">The video could not load. Try the direct MP4 link below.</p>
+      <div class="tools" hidden>
+        <div class="transport">
+          <button id="play" aria-label="Play" data-zh-label="播放">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="start" d="M6 3 21 12 6 21Z"/>
+              <path class="stop" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
+            </svg>
+          </button>
+          <input id="timeline" type="range" min="1" max="124" value="1" aria-label="Seek to frame" data-zh-label="拖动选择帧">
+        </div>
+        <div class="stepper">
+          <button id="previous" disabled aria-label="Previous frame" data-zh-label="上一帧">−1</button>
+          <div id="frame">—</div>
+          <button id="next" disabled aria-label="Next frame" data-zh-label="下一帧">+1</button>
+        </div>
+        <div class="views" role="group" aria-label="Magnify a pair" data-zh-label="放大两栏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg>
+          <button data-view="all" aria-pressed="true" data-zh="全部">All four</button>
+          <button data-view="left" aria-pressed="false" data-zh="输入 + 无参考">Input + no ref</button>
+          <button data-view="right" aria-pressed="false">A + B</button>
+        </div>
+      </div>
+      <figcaption id="order">
+        <span data-zh="从左到右依次为输入、无参考图、参考图 A、参考图 B。四栏同步播放相同区域的裁切画面。">Left to right · Input, no reference, reference A, reference B. All four crops show the same area at the same time.</span>
+        <a data-file href="comparison.mp4" data-zh="打开对比视频 ↗">Open MP4 ↗</a>
+      </figcaption>
+    </figure>
+    <details id="labels">
+      <summary data-zh="展开参考图，核对你读到的字">Reveal the labels and check your reading</summary>
+      <p data-zh="A 和 B 只改了三处文字。逐像素比对确认，三个标签区外的像素完全一致。点击图片可查看原图。">A and B differ only in the three printed fields. We checked every pixel outside those areas and found no differences. Open any image at full size.</p>
+      <div class="labels">
+        <a href="blank.png">
+          <img src="blank.png" width="1672" height="941" loading="lazy" alt="">
+          <strong data-zh="生成视频用的无字图 ↗">Blank source image ↗</strong>
+          <span data-zh="用于 H3 生成底片">Used to generate the input clip</span>
+        </a>
+        <a href="ref-A.png">
+          <img src="ref-A.png" width="1672" height="941" loading="lazy" alt="">
+          <strong data-zh="参考图 A ↗">Reference A ↗</strong>
+          <span lang="zh">桂花乌龙</span> · AMBER · K7M-41
+        </a>
+        <a href="ref-B.png">
+          <img src="ref-B.png" width="1672" height="941" loading="lazy" alt="">
+          <strong data-zh="参考图 B ↗">Reference B ↗</strong>
+          <span lang="zh">茉莉绿茶</span> · CLOUD · P3X-86
+        </a>
+      </div>
+    </details>
+    <section>
+      <h2 data-zh="实验方法">How we ran the test</h2>
+      <div class="methods">
+        <div>
+          <h3 data-zh="生成无字底片">Making the blank clip</h3>
+          <p data-zh="我们用 AI 擦掉茶盒静帧上的印字，再用原生 H3 Ref2VA 跑 20 步生成 1344×768 视频。480p 输入由同一段视频等比缩小到 840×480。两档都是 124 帧，每秒 24 帧。">We used AI to remove the print from a still of the original box. Native H3 Ref2VA generated a 1344×768 clip in 20 steps. We downsampled that clip to 840×480 for the second test. Both inputs have 124 frames at 24 fps.</p>
+          <a href="generation-prompt.txt" data-zh="查看视频生成提示词 ↗">Generation prompt ↗</a>
+        </div>
+        <div>
+          <h3 data-zh="每档三次超分">Three runs per resolution</h3>
+          <p data-zh="每档依次测试无参考图、参考图 A 和参考图 B。所有超分共用一条提示词，要求复现印字和排版，但未给出任何目标文字。768p 和 480p 对应的输出尺寸分别是 2688×1536 和 1680×960。">For each input we ran the model with no reference, with A and with B. The same prompt asked for the reference lettering and layout without spelling out any target text. The 768p runs produced 2688×1536 video and the 480p runs produced 1680×960 video.</p>
+          <a href="restoration-prompt.txt" data-zh="查看超分提示词 ↗">Super-resolution prompt ↗</a>
+        </div>
+      </div>
+      <p class="params" data-zh="TaoMate-RefVSR 公开权重 1550-raw · 原生 2× · 2 步 · 种子 42 · σ 0.5 · 无高清起始帧">TaoMate-RefVSR public checkpoint 1550-raw · Native 2× · 2 steps · Seed 42 · σ 0.5 · No HD starting frame</p>
+    </section>
+    <footer>
+      <h2><span data-zh="未裁切视频">Uncropped videos</span> <span id="file-size">· 768p</span></h2>
+      <div class="files">
+        <a data-file href="input.mp4" data-zh="输入 ↗">Input ↗</a>
+        <a data-file href="no-ref.mp4" data-zh="无参考图 ↗">No reference ↗</a>
+        <a data-file href="A.mp4" data-zh="使用参考图 A ↗">With A ↗</a>
+        <a data-file href="B.mp4" data-zh="使用参考图 B ↗">With B ↗</a>
+        <a href="REPRODUCE.md" data-zh="复现实验说明 ↗">Reproduction notes ↗</a>
+      </div>
+      <div class="resources">
+        <a href="https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR" data-zh="公开权重 1550-raw ↗">Public weights (1550-raw) ↗</a>
+        <a href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR" data-zh="推理代码 ↗">Inference code ↗</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

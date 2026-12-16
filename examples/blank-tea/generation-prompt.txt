@@ -1,0 +1,19 @@
+subject_definitions:
+<Subject 1> is the single upright emerald green paperboard tea carton in <Picture 1>, with a tiny golden four-petal flower in a diamond, a landscape band of terraced hills, blossoms and a gold sun, and broad completely plain green panels above and below the illustration.
+
+summary:
+[reference generation] A single continuous shot follows a hand giving <Subject 1> a gentle partial turn on the wooden table in <Picture 1>. The front stays visible and the plain green areas remain empty throughout.
+
+retention_analysis:
+<Subject 1> retains its proportions, fine paper grain, sharp corners, sparse gold ornament and landscape from <Picture 1>. The unmarked green paper above and below the scene and on the side stays continuous and completely clean in every view. Retain the warm sunlit wall, leaf shadows, white cup to the left, small fallen petals and polished wood in their original positions.
+
+detailed_description:
+A natural live-action tabletop product study in soft honey-colored window light. The entire shot is filmed from near the middle height of the carton with a fixed level camera. Fine surface textures and the boundaries of the painted scene are in focus.
+[Shot 1] The full height of <Subject 1> fills most of the image height, a little to the right of center, facing squarely toward us on the wooden tabletop. The cream wall carries a broad soft shadow of leaves. A small glazed white cup sits quietly at left and a handful of orange petals lie at the foot of the carton, clear of its corners. The front is one uninterrupted sheet of rich green paper. Seen from top to bottom, it has a delicate gold diamond surrounding a flower, a wide field of bare green paper, a detailed illustration of the low sun and hills and a flowering branch across the middle, another generous field of bare green paper, a fine gold horizontal rule and a final plain green margin. The unprinted paper has a very fine tooth that becomes visible in grazing light. The surfaces are free of all writing, letters, numerals and inscriptions. There are no captions or graphic overlays.
+The initial front view holds briefly. An adult hand enters from above and gently takes the very top edges between fingertips, staying above the illustration. The fingertips cast a moving soft shadow over the upper edge. In one slow deliberate movement the hand pivots the carton in place about its vertical axis, revealing a narrow strip of the plain dark green right side. The top and bottom edges of the front face foreshorten together. The painted scenery and gold ornament turn rigidly with the paper. The base stays on the table. At the widest angle the front is still clearly visible. The hand then guides the box gently back toward the front, releases it and lifts away. The shadow recedes. End on a steady, unobstructed front view. The empty areas of unprinted paper stay blank from the first frame to the last. The light, background and cup remain steady throughout. No cut or transition.
+
+overall_soundscape:
+Silence. No speech, sound effects or ambience.
+
+non_diegetic_music:
+None.
