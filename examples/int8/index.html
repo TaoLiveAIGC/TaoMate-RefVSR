@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf4">
+  <title>1550-raw vs. ComfyUI INT8 · TaoMate-RefVSR</title>
+  <meta name="description" content="Compare five 3× upscales with the original TaoMate-RefVSR workflow and the community ComfyUI INT8 workflow. Inspect matching crops, moving text and end-to-end timings.">
+  <meta property="og:title" content="1550-raw vs. ComfyUI INT8 · TaoMate-RefVSR">
+  <meta property="og:description" content="Five clips, two workflows. Compare the lettering and textures at the same frames, including a moving label where INT8 loses detail.">
+  <meta property="og:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/media/A024-base.png">
+  <meta property="og:image:alt" content="A 640 × 400 crop of the tea box label in the original 1550-raw output.">
+  <link rel="icon" href="../../taomate.svg">
+  <link rel="stylesheet" href="./compare.css">
+  <script src="./compare.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="../../" aria-label="TaoMate-RefVSR home" data-zh-label="返回 TaoMate-RefVSR 官网"><img src="../../taomate.svg" width="28" height="28" alt="">TaoMate<span>-RefVSR</span></a>
+      <nav>
+        <a href="#compare" data-zh="同帧对比">Compare</a>
+        <a href="#motion" data-zh="运动反例">Motion</a>
+        <a href="#timing" data-zh="用时与方法">Timing &amp; setup</a>
+        <a id="language" href="?lang=zh" lang="zh-Hans" hreflang="zh-Hans">中文</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="wrap" aria-labelledby="title">
+      <div class="intro">
+        <div>
+          <h1 id="title">1550-raw <span data-zh="对比">vs.</span> <em>ComfyUI INT8</em></h1>
+          <p class="credit">
+            <span data-zh="感谢">Thanks to</span>
+            <a href="https://github.com/1Kynx/ComfyUI-TaoMate-RefVSR">1Kynx</a>
+            <span data-zh="开发原生 ComfyUI 节点并提供示例工作流，也感谢">for the native ComfyUI nodes and example workflow, and to</span>
+            <a href="https://huggingface.co/Denoche/ComfyUI-TaoMate-RefVSR">Denoche</a>
+            <span data-zh="发布实验版 PCA r16 适配器。">for publishing the experimental PCA r16 adapter.</span>
+          </p>
+        </div>
+        <a href="#timing" class="speed">
+          <strong>2.85×</strong>
+          <span>
+            <b data-zh="五条短片 3× 超分 · 整套流程速度比">Workflow speedup · 5 clips at 3×</b>
+            <span data-zh="每条平均 609.9 秒 → 213.7 秒">609.9 s → 213.7 s per clip on average</span>
+          </span>
+        </a>
+      </div>
+
+      <div id="compare" class="cases" role="group" aria-label="Choose a crop" data-zh-label="选择对比画面">
+        <button type="button" data-frame="A024" data-split="32" aria-pressed="true">
+          <img src="./media/A024-base.png" width="64" height="48" alt="">
+          <span><b data-zh="茶盒">Tea box</b><small>A · F024</small></span>
+        </button>
+        <button type="button" data-frame="B024" aria-pressed="false">
+          <img src="./media/B024-base.png" width="64" height="48" alt="" fetchpriority="low">
+          <span><b data-zh="白鹭刺绣">Embroidery</b><small>B · F024</small></span>
+        </button>
+        <button type="button" data-frame="C060" aria-pressed="false">
+          <img src="./media/C060-base.png" width="64" height="48" alt="" fetchpriority="low">
+          <span><b data-zh="毛毡小鸟">Felt bird</b><small>C · F060</small></span>
+        </button>
+        <button type="button" data-frame="D108" data-split="32" aria-pressed="false">
+          <img src="./media/D108-base.png" width="64" height="48" alt="" fetchpriority="low">
+          <span><b data-zh="腕表">Watch</b><small>D · F108</small></span>
+        </button>
+        <button type="button" data-frame="E096" data-split="44" aria-pressed="false">
+          <img src="./media/E096-base.png" width="64" height="48" alt="" fetchpriority="low">
+          <span><b data-zh="红墨水瓶">Red ink</b><small>E · F096</small></span>
+        </button>
+        <button type="button" data-frame="E033" data-split="40" aria-pressed="false">
+          <img src="./media/E033-base.png" width="64" height="48" alt="" fetchpriority="low">
+          <span><b data-zh="蓝瓶移动">Ink in motion</b><small>E · F033</small></span>
+        </button>
+      </div>
+
+      <figure>
+        <div class="controls">
+          <div class="switch" role="group" aria-label="Comparison mode" data-zh-label="对比方式">
+            <button type="button" id="pair" aria-pressed="true">
+              <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="2" width="7" height="12" rx="1"/><rect x="12" y="2" width="7" height="12" rx="1"/></svg>
+              <span data-zh="并排">Side by side</span>
+            </button>
+            <button type="button" id="wipe" aria-pressed="false">
+              <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M10 0v16M6 5 3 8l3 3m8-6 3 3-3 3"/></svg>
+              <span data-zh="拖动分界线">Drag to compare</span>
+            </button>
+          </div>
+          <span class="hint" data-zh="480p → 1440p · 同帧 640 × 400 局部">480p → 1440p · Matched 640 × 400 crops</span>
+          <button type="button" id="zoom">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v7M4.5 8h7m-2 5 6 6"/></svg>
+            <span data-zh="放大">Zoom</span>
+          </button>
+        </div>
+        <div id="viewer">
+          <div class="legend">
+            <a id="base-link" href="./media/A024-base.png" target="_blank" rel="noopener"><span data-zh="原版 1550-raw">Original 1550-raw</span> ↗</a>
+            <a id="int8-link" href="./media/A024-int8.png" target="_blank" rel="noopener"><span data-zh="社区 INT8">Community INT8</span> ↗</a>
+          </div>
+          <div id="stage">
+            <img id="base" src="./media/A024-base.png" width="640" height="400" fetchpriority="high" draggable="false" alt="Tea box label, 1550-raw, F024">
+            <img id="int8" src="./media/A024-int8.png" width="640" height="400" fetchpriority="high" draggable="false" alt="Tea box label, community INT8, F024">
+            <div class="divider" hidden aria-hidden="true">
+              <svg viewBox="0 0 36 36"><path d="m14 13-5 5 5 5m8-10 5 5-5 5"/></svg>
+            </div>
+            <input type="range" hidden id="split" min="0" max="100" value="50" aria-label="Percentage of original image shown on the left" data-zh-label="调整左侧原版画面显示比例">
+            <p id="notice" role="status" hidden></p>
+          </div>
+        </div>
+        <figcaption aria-live="polite">
+          <span id="stamp">F024 · 1.00 s</span>
+          <p id="note">Both versions show “24 g” and “LOT G07 / 02” clearly. The fine print softens in both as the box turns.</p>
+          <a href="#motion" data-zh="看移动中的 INK ↓">Watch “INK” in motion ↓</a>
+        </figcaption>
+      </figure>
+      <noscript>Enable JavaScript to switch frames or zoom. 开启 JavaScript 后可以切换画面和放大查看。</noscript>
+    </section>
+
+    <section id="motion" aria-labelledby="motion-title">
+      <div class="wrap motion-grid">
+        <div>
+          <h2 id="motion-title" data-zh="移动时，INK 的笔画变淡了">When “INK” fades</h2>
+          <p data-zh="看蓝瓶的英文标签。F033 时，社区版的 INK 比原版模糊，下一帧已有改善。更早几帧，两版的容量数字都出现过变形。">Watch the blue label at F033. “INK” is harder to read in the community output and improves a frame later. Both versions distort the volume digits in earlier frames.</p>
+          <div class="motion-links">
+            <a id="ink-frame" href="?frame=E033#compare" data-zh="检查静帧 F033 ↑">Inspect F033 ↑</a>
+            <a href="./media/E-motion-crops.csv" download data-zh="逐帧裁切坐标 ↓ CSV">Crop coordinates ↓ CSV</a>
+          </div>
+        </div>
+        <div>
+          <div class="legend">
+            <span data-zh="原版 1550-raw">Original 1550-raw</span>
+            <span data-zh="社区 INT8">Community INT8</span>
+          </div>
+          <div class="movie">
+            <video id="movie" src="./media/E-motion.mp4" width="1280" height="400" muted playsinline controls loop preload="none" aria-label="Blue ink label in motion. Original on the left, community INT8 on the right." data-zh-label="移动中的蓝瓶标签，左侧为原版，右侧为社区 INT8。"></video>
+            <div id="poster" hidden aria-hidden="true">
+              <img loading="lazy" src="./media/E033-base.png" width="640" height="400" alt="">
+              <img loading="lazy" src="./media/E033-int8.png" width="640" height="400" alt="">
+            </div>
+          </div>
+          <div class="playback">
+            <button type="button" id="play" hidden aria-controls="movie" data-zh="循环播放">Play loop</button>
+            <a href="./media/E-motion.mp4" target="_blank" rel="noopener" data-zh="单独打开视频 ↗">Open video ↗</a>
+          </div>
+          <p class="video-note" data-zh="F025–F048 · 1 秒无声循环。左右逐帧使用相同的裁切坐标，跟随标签平移，不缩放。">F025–F048 · 1 s silent loop. Both crops track the label with the same coordinates in each frame, without rescaling.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="timing" class="wrap" aria-labelledby="timing-title">
+      <h2 id="timing-title" data-zh="五条短片的端到端耗时">End-to-end time for five clips</h2>
+      <div class="timing-grid">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-zh="片段">Clip</th>
+              <th scope="col">1550-raw</th>
+              <th scope="col">INT8</th>
+              <th scope="col" data-zh="速度比">Speedup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" data-zh="A 茶盒">A Tea box</th><td>600.8 s</td><td>217.7 s</td><td>2.76×</td></tr>
+            <tr><th scope="row" data-zh="B 白鹭刺绣">B Embroidery</th><td>616.4 s</td><td>212.5 s</td><td>2.90×</td></tr>
+            <tr><th scope="row" data-zh="C 毛毡小鸟">C Felt bird</th><td>616.5 s</td><td>218.8 s</td><td>2.82×</td></tr>
+            <tr><th scope="row" data-zh="D 腕表">D Watch</th><td>601.9 s</td><td>211.2 s</td><td>2.85×</td></tr>
+            <tr><th scope="row" data-zh="E 墨水瓶">E Ink bottles</th><td>613.9 s</td><td>208.5 s</td><td>2.94×</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row" data-zh="平均">Mean</th><td>609.9 s</td><td>213.7 s</td><td>2.85×</td></tr>
+          </tfoot>
+        </table>
+        <div class="method">
+          <h3 data-zh="输入和采样">Inputs and sampling</h3>
+          <p data-zh="每条 AI 视频约 5 秒，121 帧，24 fps，帧号从 0 开始。将社区示例从默认 2× 调至 3×，两套流程均由 854 × 480 输出至 2560 × 1440。">Each AI-generated clip runs about 5 seconds at 24 fps, with 121 frames numbered from zero. We changed the community example from 2× to 3× so both workflows went from 854 × 480 to 2560 × 1440.</p>
+          <p data-zh="两边使用相同原片、相同顺序的参考图与相同提示词，第一张参考图兼作高清首帧。均采用 Euler 两步，seed 42，起始 sigma 0.5。">We used the same source, references in the same order, and the same prompt. The first reference also served as the HD opening frame. Both runs used two Euler steps, seed 42 and initial sigma 0.5.</p>
+          <h3 data-zh="计时范围">What the timer covers</h3>
+          <p data-zh="每条视频、每套流程各运行一次，均用同型号单卡。从独立进程启动计至退出，含加载、编码、采样、解码和 MP4 写出。社区流程还含视频检查。下载和安装不计时。">Each workflow ran once per clip on a single GPU of the same model. We timed each fresh process from start to exit, including loading, encoding, sampling, decoding and MP4 export. The community run also checked the videos. Downloads and installation were excluded.</p>
+        </div>
+      </div>
+      <div class="limits">
+        <div>
+          <h3 data-zh="速度差异来自整套流程">What changed between workflows</h3>
+          <p data-zh="原版为 1550-raw balanced。社区流程使用裁剪版 INT8 主干、不同的文本编码器与视频 VAE、PCA r16 LoRA、Spark-Attn 稀疏注意力和不同的运行时。2.85× 是整套流程的速度比，量化本身的贡献尚未单独测量。">The original used 1550-raw in balanced mode. The community workflow used a pruned INT8 backbone, a different text encoder and video VAE, a PCA r16 LoRA, Spark-Attn sparse attention and a different runtime. The 2.85× speedup covers all of these changes. We haven’t isolated the effect of quantization.</p>
+        </div>
+        <div>
+          <h3 data-zh="大权重文件约 147.88 GB → 41.61 GB">Weight files · ≈147.88 GB → 41.61 GB</h3>
+          <p data-zh="仅统计使用的主要权重文件，155 MB 只指社区 LoRA。原版将部分参数卸载到 CPU，社区工作流动态使用空闲显存。本次实测中社区工作流的峰值显存占用更高。">These estimates cover the main weight files. Only the community LoRA is 155 MB. The original offloads some weights to the CPU. The community workflow uses available GPU memory dynamically and had higher peak usage in these runs.</p>
+        </div>
+        <div>
+          <h3 data-zh="交付前复核运动中的小字">Check fine print in motion</h3>
+          <p data-zh="参考图和提示词中已有标签信息。没有逐帧高清真值，局部相似不能证明无损，也无法保证每帧文字都正确。请结合实际参考图核对。">The references and prompts included the label text. We had no HD ground truth for each frame, so similar crops cannot establish lossless quality or text accuracy. Check the moving labels against the references.</p>
+        </div>
+      </div>
+      <div class="sources">
+        <h3 data-zh="实测版本">Tested revisions</h3>
+        <a href="https://github.com/1Kynx/ComfyUI-TaoMate-RefVSR/tree/606b5cfc4da1a25304b820ca18fc9986928b8507">1Kynx · 606b5cfc ↗</a>
+        <a href="https://huggingface.co/Denoche/ComfyUI-TaoMate-RefVSR/tree/426288d4a43074222e25c08d71ca7fc108a98484">Denoche · 426288d4 ↗</a>
+        <a href="https://huggingface.co/Comfy-Org/MiniMax-H3/tree/4b53a35191437de05370da548e59aeabe2a5a09a">Comfy-Org/MiniMax-H3 · 4b53a351 ↗</a>
+        <a href="https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/8a0e6cb0aec0715cbe5959b9e6dc3dfeabbf3d31">TaoMate-RefVSR · 8a0e6cb0 ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a href="../../" data-zh="← 返回 TaoMate-RefVSR 官网">← TaoMate-RefVSR home</a>
+      <a href="#compare" data-zh="回到对比 ↑">Back to comparison ↑</a>
+    </div>
+  </footer>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="controls">
+      <h3 id="detail-title"></h3>
+      <button id="close" type="button" data-zh="关闭 ×" autofocus>Close ×</button>
+    </div>
+    <div id="pan" tabindex="0">
+      <img id="detail-base" width="640" height="400" alt="">
+      <img id="detail-int8" width="640" height="400" alt="" hidden>
+    </div>
+    <div class="switch" role="group" aria-label="Choose a workflow" data-zh-label="切换工作流">
+      <button type="button" data-layer="base" aria-pressed="true" data-zh="原版 1550-raw">Original 1550-raw</button>
+      <button type="button" data-layer="int8" aria-pressed="false" data-zh="社区 INT8">Community INT8</button>
+    </div>
+    <p data-zh="滑动查看细节，切换版本时保持同一位置。">Pan to a detail and switch versions at the same position.</p>
+  </dialog>
+</body>
+</html>

@@ -20,12 +20,12 @@
   <meta name="twitter:image" content="https://taoliveaigc.github.io/TaoMate-RefVSR/examples/compare-1550/poster.jpg">
   <link rel="icon" href="./taomate.svg?v=poster-1">
   <link rel="stylesheet" href="./style.css?v=poster-1">
-  <link rel="stylesheet" href="./teaser.css?v=20261215-comfyui">
+  <link rel="stylesheet" href="./teaser.css?v=20261217-int8">
   <link rel="stylesheet" href="./baselines.css?v=20261216-model-link">
   <script defer src="./cases.js?v=20261212-v1"></script>
   <script defer src="./visibility.js?v=poster-1"></script>
   <script defer src="./player.js?v=20261215-v1"></script>
-  <script defer src="./teaser.js?v=20261215-v1"></script>
+  <script defer src="./teaser.js?v=20261217-int8"></script>
   <script defer src="./baselines.js?v=20261215-v1"></script>
 </head>
 <body id="top">
@@ -54,6 +54,23 @@
           <a class="resource-link" href="#compare-1550">NVIDIA Open-H3 IC vs. MiniMax H3 API vs. RefVSR 1550 ↓</a>
           <a href="./examples/tea-1550/">Inspect the turning tea box · Drag to compare →</a>
         </p>
+      </div>
+      <aside class="community-news" id="community">
+        <button type="button" class="news-language" lang="zh" hidden>中文</button>
+        <div lang="en">
+          <h3>Community · INT8 workflow</h3>
+          <p>Thanks to <a href="https://github.com/1Kynx/ComfyUI-TaoMate-RefVSR" target="_blank" rel="noopener">1Kynx</a> for the native ComfyUI nodes and examples, and to <a href="https://huggingface.co/Denoche/ComfyUI-TaoMate-RefVSR" target="_blank" rel="noopener">Denoche</a> for sharing an experimental PCA r16 LoRA for Ref2VA INT8 ConvRot.</p>
+          <p>We upscaled the same five clips (480p → 2560×1440). The community workflow averaged <strong>214&nbsp;s</strong> per clip end to end, compared with <strong>610&nbsp;s</strong> for our balanced single-GPU 1550-raw workflow.</p>
+          <a href="./examples/int8/">Compare frames and timings →</a>
+        </div>
+        <div lang="zh" hidden>
+          <h3>社区动态 · INT8 工作流</h3>
+          <p>感谢 <a href="https://github.com/1Kynx/ComfyUI-TaoMate-RefVSR" target="_blank" rel="noopener">1Kynx</a> 制作原生 ComfyUI 节点和示例，感谢 <a href="https://huggingface.co/Denoche/ComfyUI-TaoMate-RefVSR" target="_blank" rel="noopener">Denoche</a> 分享适配 Ref2VA INT8 ConvRot 的实验性 PCA r16 LoRA。</p>
+          <p>我们用同一组 5 条短片实测了两套工作流（480p → 2560×1440）。社区版每条端到端平均耗时 <strong>214&nbsp;秒</strong>，官方 1550-raw 单卡平衡版为 <strong>610&nbsp;秒</strong>。</p>
+          <a href="./examples/int8/?lang=zh">查看画质与耗时对比 →</a>
+        </div>
+      </aside>
+      <div class="hero-credits">
         <p class="hero-foundation" id="authors"><strong>Authors</strong><br>
           <a href="mailto:lyon.lxy@taobao.com">Xinyang&nbsp;Li</a>, <a href="mailto:xuzeran.xzr@taobao.com">Zeran&nbsp;Xu</a>, Bihan&nbsp;Li, Qiaonan&nbsp;Li, Qijun&nbsp;Gan, Chenwei&nbsp;Zhang, <a href="mailto:meiguang.jmg@taobao.com">Meiguang&nbsp;Jin</a>, Junfeng&nbsp;Ma</p>
         <address class="hero-foundation author-emails"><strong>Email</strong> · <a href="mailto:lyon.lxy@taobao.com">lyon.lxy@taobao.com</a> · <a href="mailto:xuzeran.xzr@taobao.com">xuzeran.xzr@taobao.com</a> · <a href="mailto:meiguang.jmg@taobao.com">meiguang.jmg@taobao.com</a></address>

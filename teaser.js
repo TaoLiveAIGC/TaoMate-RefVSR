@@ -2,6 +2,22 @@
 
 (() => {
   const get = id => document.getElementById(id);
+  const news = get('community');
+  const language = news.querySelector('.news-language');
+  function showNews(lang) {
+    for (const copy of news.querySelectorAll('div[lang]')) copy.hidden = copy.lang !== lang;
+    language.lang = lang === 'en' ? 'zh' : 'en';
+    language.textContent = lang === 'en' ? '中文' : 'English';
+  }
+  showNews(new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en');
+  language.addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', language.lang);
+    history.replaceState(history.state, '', url);
+    showNews(language.lang);
+  });
+  language.hidden = false;
+
   const lightbox = get('teaserLightbox');
   const zoom = get('teaserZoom');
   const large = get('teaserLargeImage');
