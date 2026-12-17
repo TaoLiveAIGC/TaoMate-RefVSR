@@ -35,6 +35,8 @@ The tea example includes two reference photos, an HD opening frame and a prompt 
 
 ## News
 
+- **December 17, 2026** · [**We tested the community INT8 workflow on all five clips**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/). Thanks to [1Kynx](https://github.com/1Kynx/ComfyUI-TaoMate-RefVSR) for the native ComfyUI integration and [Denoche](https://huggingface.co/Denoche/ComfyUI-TaoMate-RefVSR) for the PCA r16 LoRA.
+
 - **December 15, 2026** · [**Does the reference photo matter?**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/tea-1550/#test) Compare zero and two photos on the same 480p clip using public 1550-raw weights. [Run the controlled test](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/blob/demo/examples/tea-1550/REPRODUCE.md) with the CLI or download the matching workflows.
 
 - **December 15, 2026:** The [**ComfyUI node and workflow**](https://github.com/TaoLiveAIGC/TaoMate-RefVSR/tree/comfyui#comfyui) are available on the dedicated `comfyui` branch. Run on one NVIDIA GPU using the existing `1550-raw` weights.
@@ -42,6 +44,18 @@ The tea example includes two reference photos, an HD opening frame and a prompt 
 - **December 15, 2026:** Added **4-way interactive baseline comparisons** against [NVlabs Open-H3-Regenerate-2K-IC](https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K-IC) and [MiniMax H3 Official 2K](https://platform.minimax.cn/docs/api-reference/video-generation-v2-regeneration) on the [project page](https://taoliveaigc.github.io/TaoMate-RefVSR/#comparisons), and linked the live single-GPU [Hugging Face Space demo](https://huggingface.co/spaces/hugging-apps/taomate-refvsr) (hosted by `hugging-apps`).
 - **December 10, 2026:** Released full-clip inference code and the **TaoMate-RefVSR adapter + paired latent upsampler** on [Hugging Face](https://huggingface.co/TaoLiveAIGC/TaoMate-RefVSR).
 - **December 4, 2026:** Updated the effect demos and released the [interactive project page](https://taoliveaigc.github.io/TaoMate-RefVSR/).
+
+## Community INT8 workflow
+
+[Get the native ComfyUI nodes and 2× example](https://github.com/1Kynx/ComfyUI-TaoMate-RefVSR) · [Get the experimental PCA r16 LoRA](https://huggingface.co/Denoche/ComfyUI-TaoMate-RefVSR) · [Comfy-Org’s Ref2VA INT8 ConvRot](https://huggingface.co/Comfy-Org/MiniMax-H3)
+
+We set the community example to **3×** and ran both workflows on five 480p clips, matching the reference images, HD opening frames and prompts. At 2560 × 1440, the community workflow averaged **214 seconds per clip** versus **610 seconds** for our balanced 1550-raw workflow. The **2.85× speedup** covers the full run, including loading and export. The workflows also use different attention methods, model components and runtimes.
+
+| 1550-raw · balanced | Community · INT8 + PCA r16 |
+|:---:|:---:|
+| [![Tea label at frame 24 with the original 1550-raw workflow](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/media/A024-base.png)](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/?frame=A024) | [![The same label at frame 24 with the community INT8 workflow](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/media/A024-int8.png)](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/?frame=A024) |
+
+Both results preserve the tea batch code `G07 / 02` in this frame. On the moving ink bottle, **INK** briefly blurs more in the INT8 result. [**Compare all five clips**](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/) · [See the moving label](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/?frame=E033) · [中文对比](https://taoliveaigc.github.io/TaoMate-RefVSR/examples/int8/?lang=zh)
 
 ## Try Online (Zero Setup)
 
